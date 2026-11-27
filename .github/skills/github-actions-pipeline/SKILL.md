@@ -83,7 +83,7 @@ Generate `.github/dependabot.yml` with ecosystems matching `tech-stack.instructi
 - **Permissions**: Use minimal permissions — `contents: read` for CI, add `id-token: write` only for OIDC auth in deploy
 - **Secrets**: Never echo or log secrets. Use GitHub Environment secrets for Azure OIDC credentials
 - **OIDC**: Use `azure/login@v2` with federated credentials — never store service principal client secrets
-- **Caching**: Cache pip and npm dependencies for faster CI runs
+- **Caching**: Cache the package manager dependencies for the stack (for example pip and npm) for faster CI runs
 - **Timeouts**: Set `timeout-minutes: 10` on jobs to prevent runaway builds
 - **Concurrency**: Use `concurrency` groups to cancel superseded deploy runs
 - **Branch protection**: Recommend requiring CI to pass before merge on `main`

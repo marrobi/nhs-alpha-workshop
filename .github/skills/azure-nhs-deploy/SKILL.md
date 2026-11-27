@@ -1,11 +1,11 @@
 ---
 name: azure-nhs-deploy
-description: 'Use when deploying an NHS Python/FastAPI service to Azure using Terraform, or configuring App Service, Key Vault, or Application Insights.'
+description: 'Use when deploying an NHS service to Azure with Terraform: writing the Terraform for the architecture, the security gate before apply, configuring App Service, Key Vault or Application Insights, and the first deployment.'
 ---
 
 # Azure NHS Deploy — Terraform to Azure UK South
 
-This skill provides step-by-step guidance for deploying an NHS Python/FastAPI + React service to Azure using Terraform. All infrastructure uses Azure UK South for data sovereignty compliance.
+This skill provides step-by-step guidance for deploying an NHS service to Azure using Terraform. All infrastructure uses Azure UK South for data sovereignty compliance. Azure and Terraform are fixed in this kit. The application build, package and startup commands depend on the language and framework, so they are in the implementation skill for the tech stack (for the current stack, `fastapi-react-azure`).
 
 ## When to Use
 
@@ -14,19 +14,9 @@ This skill provides step-by-step guidance for deploying an NHS Python/FastAPI + 
 - Configuring App Service settings, Key Vault, or Application Insights
 - Troubleshooting Azure deployment failures
 
-## Architecture
+## Naming
 
-All resource names use `var.app_name` so multiple Alphas can coexist in one subscription:
-
-```
-Resource Group (rg-{app_name}-{env})
-├── App Service Plan (asp-{app_name}-{env}, Linux, B1)
-├── Linux Web App (app-{app_name}-{env}, Python 3.12)
-├── User Assigned Managed Identity
-├── Key Vault (kv-{app_name}-{env})
-│   └── Access Policy → Managed Identity (get, list secrets)
-└── Application Insights (ai-{app_name}-{env})
-```
+All resource names use `var.app_name` and `var.environment`, so that more than one alpha can share a subscription. Examples: `rg-{app_name}-{env}`, `app-{app_name}-{env}`, `kv-{app_name}-{env}`. The resources come from the architecture (see "Cover the Full Architecture").
 
 ## Deployment Steps
 
@@ -82,30 +72,13 @@ applying. Only proceed to apply once the user has confirmed the summary.
 terraform apply tfplan
 ```
 
-### 5. Build Frontend & Deploy
+### 5. Build, Package and Deploy the Application
 
-After slice 0b, the `deploy.yml` workflow does this step on each merge to `main` (see the `github-actions-pipeline` skill). Run it by hand only for the first deployment in slice 0b, or when the team agreed to deploy from VS Code because OIDC is not available.
+After slice 0b, the `deploy.yml` workflow does this step on each merge to `main` (see the `github-actions-pipeline` skill). Do it by hand only for the first deployment in slice 0b, or when the team agreed to deploy from VS Code because OIDC is not available.
 
-```bash
-cd ../frontend && npm run build && cd ..
-zip -r app.zip app/ frontend/dist/ requirements.txt
-az webapp deploy \
-  --resource-group "rg-${APP_NAME}-dev" \
-  --name "app-${APP_NAME}-dev" \
-  --src-path app.zip \
-  --type zip
-```
+Use the build, package, deploy and startup commands in the implementation skill for the tech stack. They depend on the language and framework.
 
-### 6. Configure Startup Command
-
-```bash
-az webapp config set \
-  --resource-group "rg-${APP_NAME}-dev" \
-  --name "app-${APP_NAME}-dev" \
-  --startup-file "uvicorn app.main:app --host 0.0.0.0 --port 8000"
-```
-
-### 7. Verify
+### 6. Verify
 
 ```bash
 curl "https://app-${APP_NAME}-dev.azurewebsites.net/api/health"
@@ -137,10 +110,10 @@ Use RBAC authorisation for Key Vault, if the architecture has a Key Vault. Do no
 
 ### Check that the Terraform is complete
 
-After `terraform plan -out=tfplan`, list the resource types in the plan:
+After `terraform plan -out=tfplan`, list the resources in the plan. Each line names one resource and what Terraform will do with it:
 
 ```bash
-terraform show -json tfplan | python3 -c "import collections, json, sys; print(collections.Counter(c['type'] for c in json.load(sys.stdin)['resource_changes']))"
+terraform show -no-color tfplan | grep -E '^ +# '
 ```
 
 Make a table with one row for each row of the Components table: the component, the Terraform resource types that it needs, and whether each type is in the plan. Also list each resource in the plan that is not in the architecture. Put the table in the pull request description. If a component is missing, or the plan has a resource that the architecture does not have, fix it, or stop and ask the user. Do not open the pull request until the plan and the architecture agree.
@@ -164,4 +137,4 @@ Make a table with one row for each row of the Components table: the component, t
 ## References
 
 - [Terraform azurerm provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)
-- [Azure App Service Python docs](https://learn.microsoft.com/en-us/azure/app-service/configure-language-python)
+- [Azure App Service docs](https://learn.microsoft.com/azure/app-service/)

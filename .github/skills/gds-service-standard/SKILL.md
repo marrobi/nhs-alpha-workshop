@@ -28,7 +28,7 @@ This skill maps repository evidence to the [14-point GDS Service Standard](https
 | 7 | Use agile ways of working | Sprints, backlog (GitHub Issues), retros |
 | 8 | Iterate and improve frequently | Git log shows iterative commits, not big-bang |
 | 9 | Create a secure service | Security headers, dependency scanning, Key Vault |
-| 10 | Define what success looks like | KPIs, performance targets, k6 thresholds |
+| 10 | Define what success looks like | KPIs, performance targets, load test thresholds |
 | 11 | Choose the right tools and technology | ADRs explaining technology choices |
 | 12 | Make new source code open | Public repo, open licence |
 | 13 | Use and contribute to open standards | FHIR, OpenAPI, NHS Data Dictionary |

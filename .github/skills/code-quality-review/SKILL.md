@@ -24,7 +24,7 @@ Read `.github/instructions/tech-stack.instructions.md` for the current technolog
 
 - [ ] Type annotations on **all** function signatures (parameters and return types) in backend code
 - [ ] API request/response validation at route boundaries using the framework's validation layer
-- [ ] No `Any` types in TypeScript — strict typing throughout frontend code
+- [ ] Strict typing throughout frontend code — no escape-hatch types such as `any` in TypeScript
 - [ ] Generic types used appropriately (not overly broad `dict`/`object`/`any`)
 - [ ] Cross-reference frontend type definitions for API responses against backend response models — field names must match exactly. Flag any mismatch as **High** severity
 

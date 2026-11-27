@@ -36,19 +36,15 @@ Read `.github/instructions/tech-stack.instructions.md` — this is the **default
 
 > **Tech stack review — please confirm or change:**
 >
-> The default stack is:
-> - **Backend**: Python 3.12 / FastAPI
-> - **Frontend**: React 18 / Vite / TypeScript / nhsuk-react-components
-> - **IaC**: Terraform (azurerm)
-> - **Hosting**: Azure App Service (UK South)
-> - **Testing**: pytest, Vitest, Playwright, k6
+> The current stack is:
+> [the rows of the "Current Stack" table in `tech-stack.instructions.md`]
 >
-> 1. Are you happy with this stack, or do you want to change any layer?
+> 1. Are you happy with this stack, or do you want to change the language, a framework or a tool? Azure, GitHub and Terraform are fixed in this kit.
 > 2. Do you need a database? If so, which (PostgreSQL on Azure, CosmosDB, SQLite)?
 > 3. Do you need any external NHS API integrations (PDS, Spine, MESH)?
 > 4. Do you need authentication (NHS login/CIS2, Azure AD)?
 
-**Wait for the user's response.** If they want changes, update `.github/instructions/tech-stack.instructions.md` to reflect their choices. This ensures all downstream agents and instructions use the correct stack.
+**Wait for the user's response.** If they want changes, update `.github/instructions/tech-stack.instructions.md` to reflect their choices, and record each change in an ADR. Then tell the user which other files to update, from "Key Files When Swapping" in that file. Do not start the design until they are updated.
 
 ### Step 2 — Analyse Discovery Artefacts
 

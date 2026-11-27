@@ -65,13 +65,13 @@ For each measure, search for concrete evidence:
 | Claim | Where to verify |
 |---|---|
 | Managed Identity | Terraform files: look for `identity { type = "SystemAssigned" }` on the deployed resource |
-| Secrets in Key Vault | Terraform: Key Vault resource with RBAC authorisation and a `Key Vault Secrets User` role assignment (not an access policy). App code: `os.environ` or Key Vault SDK usage, **not** hardcoded values |
+| Secrets in Key Vault | Terraform: Key Vault resource with RBAC authorisation and a `Key Vault Secrets User` role assignment (not an access policy). App code: settings read from the environment or the Key Vault SDK, **not** hardcoded values |
 | RBAC role assignments | Terraform: `azurerm_role_assignment` resources with least-privilege roles |
 | Encryption at rest | Terraform: database/storage encryption config. Not just "Azure does this by default" — verify it's not disabled |
 | TLS/HTTPS only | Terraform: `https_only = true` on App Service. Middleware: HSTS header |
 | PII logging filter | App code: search middleware for PII scrubbing/filtering. Check structured logging config excludes NHS numbers, names, DOB |
-| Rate limiting | App code: search for rate limiting middleware (e.g. `slowapi`) |
-| Input validation | App code: Pydantic models on route handlers, no raw string concatenation in queries |
+| Rate limiting | App code: search for the rate limiting middleware that the tech stack names |
+| Input validation | App code: validation models or schemas on route handlers (the validation library in the tech stack), no raw string concatenation in queries |
 | CSRF protection | App code: CSRF middleware on state-changing routes |
 | Audit logging | App code: search for audit log entries on data access/modification |
 | Retention policy | Database migrations or scheduled jobs that enforce retention periods |

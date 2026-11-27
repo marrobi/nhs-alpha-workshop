@@ -16,11 +16,11 @@ This is a UK National Health Service (NHS) digital service following the [GDS Se
 - Follow existing patterns in the codebase before introducing new ones
 - Keep functions small and focused — one function, one job
 - Write tests alongside implementation — aim for 80%+ coverage
-- Use type hints on all function signatures
-- Use async/await for I/O-bound operations (FastAPI is async-first)
+- Use type annotations on all function signatures
+- Use async I/O for I/O-bound operations where the framework supports it
 - Handle errors explicitly — never swallow errors silently
-- Follow [PEP 8](https://peps.python.org/pep-0008/) via `ruff` linter/formatter
-- **No silent fallback values** — never provide fallback/default values for required configuration (env vars, URLs, secrets). Code must fail explicitly with a clear error when a dependency is missing. Use `os.environ["VAR"]` (raises `KeyError`) instead of `os.environ.get("VAR", "default")`. In JavaScript/k6, validate and throw instead of using `||` fallbacks.
+- Follow the style guide and use the linter and formatter that `.github/instructions/tech-stack.instructions.md` names
+- **No silent fallback values** — never provide fallback/default values for required configuration (env vars, URLs, secrets). Code must fail explicitly with a clear error when a dependency is missing. Read required settings in a way that fails when they are missing — for example `os.environ["VAR"]` in Python, not `os.environ.get("VAR", "default")`; in JavaScript, validate and throw instead of using `||` fallbacks.
 - **No unauthorised mocking of services** — do not mock, stub, or fake cloud services, NHS APIs, databases, or other external dependencies unless `docs/adr/001-dependency-strategy.md` lists that dependency as an **external mock service**. An external mock is a separate service in `mocks/<system>/`, built from the published specification — never mock or stub code inside the application. The application always uses the real client and reads the base URL from required configuration, so it can point at the real system, an NHS sandbox or the external mock. Unit tests may mock external calls for isolation, but integration tests, E2E tests, and application code must use real services, real sandbox environments, or the external mock services listed in the ADR. If a dependency is unavailable, the code must fail — not silently degrade to a local substitute. Azure platform services, authorisation checks, NHS number validation, clinical logic under test and audit logging are never mocked outside unit tests. For cloud services with no local emulator (e.g. hosted AI/LLM APIs), see the Mocking Boundary in `testing.instructions.md` — an ADR authorising the integration is sufficient justification.
 - **Stop and ask when a required tool is missing** — if a required component (MCP server, Playwright browser, CLI, or external service) is unavailable or fails, pause and ask the user how to proceed. See `.github/instructions/tool-availability.instructions.md`.
 

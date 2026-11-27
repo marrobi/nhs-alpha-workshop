@@ -110,6 +110,12 @@ az webapp deploy \
   --name "app-${APP_NAME}-dev" \
   --src-path app.zip --type zip
 
+# Set the startup command (first deployment only)
+az webapp config set \
+  --resource-group "rg-${APP_NAME}-dev" \
+  --name "app-${APP_NAME}-dev" \
+  --startup-file "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
 # Verify
 curl https://app-${APP_NAME}-dev.azurewebsites.net/api/health
 ```

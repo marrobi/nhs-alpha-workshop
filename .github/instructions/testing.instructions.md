@@ -21,7 +21,7 @@ See `tech-stack.instructions.md` for the current test framework, file structure,
 
 ## Mocking Boundary
 
-- **Unit tests**: MAY mock external dependencies (databases, APIs, file systems) using `unittest.mock.patch` or `pytest-mock` — this is standard isolation practice
+- **Unit tests**: MAY mock external dependencies (databases, APIs, file systems) using the mocking library of the test framework in `tech-stack.instructions.md` — this is standard isolation practice
 - **Cloud services with no local emulator** (e.g. hosted AI/LLM APIs): unit tests MUST mock the SDK client using the test framework's mocking library (e.g. `unittest.mock.patch` for Python, `jest.mock` for JavaScript) — there is no alternative for local testing. An ADR authorising the integration is sufficient justification; a separate user story for the mock is not required. Integration tests should use the real service endpoint or be skipped with a clear reason if no sandbox exists
 - **Integration tests**: MUST use real services, real test instances (e.g. test database, Azure sandbox, NHS sandbox), or an external mock service listed in `docs/adr/001-dependency-strategy.md`. Do not substitute with in-memory fakes
 - **E2E tests**: MUST hit the real running application and its real backing services, NHS sandboxes, or the external mock services listed in `docs/adr/001-dependency-strategy.md` — no in-process mocking at this layer

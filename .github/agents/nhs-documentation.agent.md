@@ -50,7 +50,7 @@ Generate documentation by reading existing code and artefacts — do not invent 
 |---|---|
 | Home (`index.md`) | `README.md`, project description |
 | Architecture (`architecture.md`) | `docs/architecture/high-level-design.md`, `docs/adr/`, `docs/architecture/architecture.drawio` |
-| API Reference (`api.md`) | Scan `app/routers/` — document every endpoint with method, path, request/response schemas, and status codes |
+| API Reference (`api.md`) | Scan the API route modules (the location is in `tech-stack.instructions.md` and the implementation skill) — document every endpoint with method, path, request/response schemas, and status codes |
 | User Guide (`user-guide.md`) | Scan `discovery/user_journeys/data/` and `frontend/src/pages/` — document user-facing flows with screenshots if available |
 | Deployment (`deployment.md`) | Scan `infra/` and `AGENTS.md` build commands — document how to deploy from scratch |
 | Testing (`testing.md`) | Scan `tests/` — document test structure, how to run, coverage targets |
