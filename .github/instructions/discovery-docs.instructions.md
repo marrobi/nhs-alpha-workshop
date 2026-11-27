@@ -21,6 +21,7 @@ The skill follows the method in the prompt file. Both entry points make output i
 
 | File | Contents | Produced by |
 |---|---|---|
+| `discovery/inputs/` | Existing work that the team brings in: documents, research, designs, diagrams and code. Agents read it. They do not change it | The team. See `discovery/inputs/README.md` |
 | `discovery/scenarios/scenario.md` | Scenario, problem statement, priority use cases, success measures, assumptions, out of scope | `problem-statement` skill or `discovery/prompts/problem-statement.md` |
 | `discovery/personas/persona-report.md` | The users of the service and their needs | Microsoft 365 Copilot Researcher with `discovery/personas/persona-generation-prompt.md`, or the `personas` skill |
 | `discovery/personas/data/*.json` and `discovery/personas/generated/personas-deck.md` | Persona slide data and the Marp deck that the script makes from it | `persona-slides` skill |
@@ -35,7 +36,7 @@ The skill follows the method in the prompt file. Both entry points make output i
 | `discovery/interface-register.md` | External systems and access lead times | `interface-register` skill |
 | `discovery/access-tracker.md` | Access requests and their status | `access-tracker` skill or `discovery/prompts/access-tracker.md` |
 | `discovery/status/YYYY-MM-DD.md` | Weekly status | `weekly-status` skill or `discovery/prompts/weekly-status.md` |
-| `discovery/playback/playback-pack.md` | Playback and sign-off pack | `playback-pack` skill or `discovery/prompts/playback-pack.md` |
+| `docs/packs/YYYY-MM-DD-<type>.md` | Stakeholder packs: discovery playback and sign-off, show and tell, milestone. A team notes file goes next to each pack | `stakeholder-pack` skill or `discovery/prompts/stakeholder-pack.md` |
 | `<source-dir>/slides/<source-name>-deck.md` | A Marp deck made from one discovery document | `marp-slides` skill |
 | `discovery/prompts/<skill-name>.md` | Prompt files for Microsoft 365 Copilot | Maintainers of this template |
 | `discovery/templates/` | Blank templates for the logs and registers | Maintainers of this template |
@@ -70,7 +71,8 @@ Use a stable identifier for each item. Do not use an identifier again.
 - Do not delete an item. Change its status to `Closed` and give the reason.
 - Never add real patient data, real NHS numbers, real names of patients or real message content.
 - Never add secrets, tenant IDs, internal IP addresses or credentials.
-- Never write a decision as agreed unless a named person agreed it.
+- Never write a decision as agreed unless a named person agreed it. Follow the "Working with People" rules in `.github/copilot-instructions.md`.
+- The NHS Discovery Analyst owns `discovery/discovery-notes.md` and its "Steer" section. See "Who updates this file" in `discovery/templates/discovery-notes.md`.
 
 ## Mermaid diagrams
 

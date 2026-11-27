@@ -29,7 +29,7 @@ The interface register lists each external system that the service connects to. 
 | Test environment | Yes or no, the name, and how to get access |
 | Onboarding steps | Forms, approvals, assurance and tests |
 | Lead time | The time from request to access, in weeks |
-| Alpha approach | Real, Sandbox, Mock or Not used. A mock is a separate mock service built from the published specification. The architect confirms this in `docs/adr/002-dependency-strategy.md` |
+| Alpha approach | Real, Sandbox, Mock or Not used. A mock is a separate mock service built from the published specification. The architect confirms this in `docs/adr/001-dependency-strategy.md` |
 | Reason | Why we use this approach in the alpha. Example: "Integration environment needs assurance. Lead time is after the alpha" |
 | Access request | The `AR-` identifier in `discovery/access-tracker.md` |
 | Needed by | The date or sprint that needs it |

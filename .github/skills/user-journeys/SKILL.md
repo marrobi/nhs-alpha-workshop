@@ -33,6 +33,19 @@ Show the suggested journeys from Step 1 of the method. Ask the user to select th
 
 - Make sure that each journey file has all the headings of the template, in the same order.
 - Make sure that each Mermaid label has no parentheses and no semicolons.
+- Make sure that each Mermaid diagram renders. Run this for each journey file, from the repository root:
+
+  ```bash
+  out="$(mktemp -d)"
+  scripts/diagrams/node_modules/.bin/mmdc \
+    --puppeteerConfigFile scripts/diagrams/puppeteer-config.json \
+    --input discovery/user_journeys/data/journey-<short-name>.md \
+    --output "${out}/journey-<short-name>.png"
+  rm -rf "${out}"
+  ```
+
+  If `mmdc` reports an error, fix the diagram and run the command again. If `mmdc` is not installed, stop and tell the user. The Dev Container installs it with `.devcontainer/install-diagram-tools.sh`. Do not say that the diagrams render if you did not run this check.
+- Make sure that each journey has the "Checked with users" field. Write "Not yet checked" unless the user names who checked the journey, and when.
 - Make sure that each open question has an owner and a date, or "Owner needed" and "Date needed".
 - Make sure that the files have no real patient data.
 - Give the report from Step 3 of the method. Tell the user to look at the failure paths with a possible clinical risk with the `dcb0129-hazard-log` skill.
@@ -41,6 +54,6 @@ Show the suggested journeys from Step 1 of the method. Ask the user to select th
 
 Tell the user the next steps:
 
-1. Ask the NHS Discovery Analyst to draft `discovery/discovery-notes.md` from `discovery/templates/discovery-notes.md`, including the "Steer" section: the priority journey, the riskiest assumption and a candidate for the first slice. The team reviews the file, and the product owner agrees the steer.
+1. Ask the NHS Discovery Analyst to make or check `discovery/discovery-notes.md`, including the "Steer" section. The analyst owns that file. Do not write the steer yourself.
 1. Collate the open questions with the `decision` skill in collate mode.
-1. Switch to the **NHS Architect** agent with the `nhs-architecture-design` skill. Do not go to the NHS Product Owner first. The stories need the architecture ADR.
+1. Switch to the **NHS Architect** agent with the `nhs-architecture-design` skill. Do not go to the NHS Product Owner first. The stories need the high-level design and the ADRs.

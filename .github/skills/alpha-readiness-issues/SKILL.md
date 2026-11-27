@@ -31,8 +31,8 @@ Read `.github/instructions/delivery-mode.instructions.md`.
 
 - `.github/instructions/tech-stack.instructions.md` — tech stack choices
 - `.github/instructions/org-standards.instructions.md` — organisational policies (if defined)
-- `docs/adr/001-architecture.md` — agreed architecture
-- `docs/adr/002-dependency-strategy.md` — what is real, sandbox or mock
+- `docs/architecture/high-level-design.md` — high-level design, and the ADRs in `docs/adr/`
+- `docs/adr/001-dependency-strategy.md` — what is real, sandbox or mock
 - `user_stories/backlog.md` and `user_stories/story-*.md` — slices and user stories
 - Application code in the repository. In slice mode, the slice's pull request is merged.
 
@@ -42,15 +42,15 @@ Read `.github/instructions/delivery-mode.instructions.md`.
 |---|---|---|---|
 | F01 | CI/CD Hardening (environments, approvals, deployment slots or staged rollout, branch protection) | NHS Service Builder | `github-actions-pipeline` (hardening mode) |
 | F02 | Alerting & Azure SRE Agent _(optional)_ | NHS Service Builder | `azure-sre-agent` |
-| F03 | Azure Infra Security Review (baseline) | NHS Quality Engineer | `azure-infrastructure-review` |
-| F04 | Runbook & Deployment Docs, including "What is mocked in this alpha" from ADR-002 | NHS Service Builder | `azure-nhs-deploy` |
+| F03 | Azure Infra Security Review of the F01 and F02 changes. The baseline review ran in slice 0a, before the first deploy. F03 is part of the security gate in the `azure-nhs-deploy` skill for the F01 and F02 Terraform | NHS Quality Engineer | `azure-infrastructure-review` |
+| F04 | Runbook & Deployment Docs, including "What is mocked in this alpha" from ADR-001 | NHS Service Builder | `azure-nhs-deploy` |
 
 The CI pipeline and the deploy pipeline already exist from slice 0. F01 hardens them. Do not create them again.
 
 **F01 has two parts**, as F02 does. Split the acceptance criteria:
 
 - **Pull request (Copilot coding agent)**: the `environment:` and approval settings in the workflows, the Terraform for deployment slots or a staged rollout, and the branch protection recommendation.
-- **Operator steps after merge (VS Code, with the operator's own `az login` and repository admin rights)**: apply the Terraform plan, set the GitHub environment protection rules and required reviewers, and set branch protection on `main`. The Copilot coding agent cannot apply Terraform, reach Azure or change repository settings.
+- **Operator steps after merge (VS Code, with the operator's own `az login` and repository admin rights)**: apply the Terraform plan after the security gate in the `azure-nhs-deploy` skill passes, set the GitHub environment protection rules and required reviewers, and set branch protection on `main`. The Copilot coding agent cannot apply Terraform, reach Azure or change repository settings.
 
 ## Slice Issues (after each slice)
 
@@ -67,7 +67,7 @@ Scope each issue to slice N: its stories, its pages and endpoints, its external 
 | S07 | DCB0129 Clinical Safety — update the hazard log for the slice | NHS Clinical Safety | `dcb0129-hazard-log` |
 | S08 | DPIA — update for the slice's data and processors | NHS DPIA Advisor | `nhs-dpia` |
 | S09 | GDS Assessment Evidence — add the slice's evidence | NHS Quality Engineer | `gds-service-standard` |
-| S10 | Infrastructure Security Review — only when the slice changes infrastructure, identity, networking or deployed dependencies, including external mocks | NHS Quality Engineer | `azure-infrastructure-review` |
+| S10 | Infrastructure Security Review — only when the slice changes infrastructure, identity, networking or deployed dependencies, including external mocks. S10 is part of the security gate in the `azure-nhs-deploy` skill for the slice's Terraform | NHS Quality Engineer | `azure-infrastructure-review` |
 | S11 | Runbook & Deployment Docs Update — only when the slice changes deployment, configuration, dependencies, monitoring, recovery or support procedures | NHS Service Builder | `azure-nhs-deploy` |
 
 **Check the conditional issues for every slice.** Record whether S10 and S11 are needed and why in the proposed issue summary. Review only the changed infrastructure and its affected connections; update the existing runbook, including what is mocked. Do not rerun or recreate the whole foundation baseline. Complete S10 and S11, when triggered, before S07–S09 so the compliance evidence reflects their results. Include any required post-merge operator steps and verification in their acceptance criteria.

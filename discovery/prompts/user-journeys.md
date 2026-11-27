@@ -70,6 +70,7 @@ Write each selected journey as a separate Markdown document. Use the template be
 **Duration:** [Example: 15 minutes, 2 to 3 days, ongoing]
 **Preconditions:** [What must be true before this journey starts]
 **Success Criteria:** [How we know that the journey was successful]
+**Checked with users:** [Not yet checked, or the named roles and the date of the check]
 
 ## Overview
 
@@ -182,6 +183,6 @@ After the journeys, give me:
 
 Tell me the next steps:
 
-1. Agree the priority journey and the riskiest assumption. Write them and a candidate for the first slice in the "Steer" section of the discovery notes.
+1. Ask the NHS Discovery Analyst to check the "Steer" section of the discovery notes against these journeys. The analyst owns the discovery notes. The product owner agrees the steer.
 1. Collate the open questions. Use the method in the decision prompt file.
 1. Give the journeys to the architect. The architect designs the service before anyone writes user stories.

@@ -30,6 +30,7 @@ Ask for the missing facts with the ask questions tool, if it is available. Other
 
 - Make sure that the identifier is not used already.
 - Make sure that a decision with the status "Decided" has a named person in "Decided by".
+- In collate mode, make sure that each question with a direction has a named person in "Decided by", and that each linked decision links both ways.
 - Make sure that the table still has the same columns as the template.
 
 ## Collate mode
@@ -44,8 +45,6 @@ Use collate mode when the user asks to collate, collect or list the open questio
    - `discovery/workshops/`.
    - `user_stories/` and `docs/adr/`, if they exist.
 1. Read the priority journey and the first slice candidate from the "Steer" section of `discovery/discovery-notes.md`, or from `user_stories/backlog.md` if it exists.
-1. Follow the collate method. Add each new question with the next free `Q-` identifier.
-1. Ask the user for a direction for each question that blocks the first slice. Use the ask questions tool, if it is available. Stop and wait for the answers.
-1. Write each direction, the name of the person who gave it, and the date. Change the status to "Direction given" or "Assumed".
-1. For each large decision, add a row to `discovery/decision-log.md`. For each assumption, add a row to `discovery/raid-log.md`, if it exists.
+1. Follow the collate method in the prompt file: the sort order, the names, and the links between questions and decisions. Use the ask questions tool for the directions, if it is available, with all the blocking questions in one form.
+1. Write the result to `discovery/open-questions.md` and `discovery/decision-log.md`. For each assumption, add a row to `discovery/raid-log.md`, if it exists.
 1. If a story in `user_stories/` is blocked by a question, set its status to `Not ready` with the `Q-` identifier.

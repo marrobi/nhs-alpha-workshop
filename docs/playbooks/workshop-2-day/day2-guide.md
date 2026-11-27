@@ -7,7 +7,7 @@ Day 2 focuses on **completing the alpha** — hardening, testing, documenting, a
 ```mermaid
 flowchart LR
     F[Foundation issues F01-F04 - once] --> L1[Slice 1 loop S01-S09 plus conditional S10-S11]
-    L1 --> B2{Time for another slice?}
+    L1 --> B2{Slice 1 complete and time for another slice?}
     B2 -->|Yes| S2[Build slice 2 - Day 1 phase 6] --> L2[Slice 2 loop S01-S09 plus conditional S10-S11]
     B2 -->|No| G[GDS evidence and documentation site]
     L2 --> G
@@ -27,7 +27,7 @@ This evidence covers the slices that you built. A workshop may build only 1 slic
 
 ## Setup (15 minutes)
 
-1. Ensure all Day 1 code is committed and pushed
+1. Check that each complete slice from Day 1 is merged. If a slice is not complete, finish it first, or ask the **NHS Product Owner** to move its unfinished stories to a later slice. Run the readiness loop only for complete slices
 2. Enable Copilot Coding Agent on your repository (Settings → Copilot → Coding Agent)
 
 ## Generate the Foundation Issues (15 minutes)
@@ -46,10 +46,10 @@ The issues are generated from your actual tech stack and codebase — not from s
 |---|---|---|---|
 | F01 | CI/CD Hardening | NHS Service Builder — `github-actions-pipeline` | Operational reliability. The CI and deploy pipelines exist from slice 0. This issue adds environment protection, approvals and a staged rollout. An operator finishes it in VS Code (see below) |
 | F02 | Alerting & Azure SRE Agent | NHS Service Builder — `azure-sre-agent` | Operate a reliable service — alerts and AI-assisted incident diagnosis _(optional — alerting only if the team has no SRE Agent access)_ |
-| F03 | Azure Infra Security Review | NHS Quality Engineer — `azure-infrastructure-review` | Infrastructure security, network isolation |
+| F03 | Azure Infra Security Review of the F01 and F02 changes | NHS Quality Engineer — `azure-infrastructure-review` | Infrastructure security, network isolation. The baseline review ran in slice 0a before the first deploy. Complete F03 before you apply the F01 and F02 Terraform |
 | F04 | Runbook & Deployment Docs | NHS Service Builder — `azure-nhs-deploy` | Operational readiness, and what is mocked in this alpha |
 
-F01 and F02 each have operator steps. The Copilot coding agent cannot apply Terraform, reach Azure or change repository settings. After you merge the F01 pull request, apply its Terraform plan from VS Code and set the GitHub environment protection rules and branch protection on `main`. You need repository admin rights.
+F01 and F02 each have operator steps. The Copilot coding agent cannot apply Terraform, reach Azure or change repository settings. After you merge the F01 pull request, and the security gate in the `azure-nhs-deploy` skill passes, apply its Terraform plan from VS Code and set the GitHub environment protection rules and branch protection on `main`. You need repository admin rights.
 
 Alerting and the SRE Agent (F02) come before the infrastructure security review, so the alerts and any agent roles and networking are audited, and before the runbook and the compliance documents, which build on it. Issue F02 has two variants: alerting and SRE Agent, or alerting only. The Delivery Lead asks which one applies and adjusts the later issues.
 
@@ -75,11 +75,11 @@ After the foundation issues, run the loop for each slice that you merged. Start 
 | S10 | Infrastructure Security Review (conditional) | NHS Quality Engineer — `azure-infrastructure-review` | Changed infrastructure and deployed dependencies are reviewed |
 | S11 | Runbook & Deployment Docs Update (conditional) | NHS Service Builder — `azure-nhs-deploy` | Operational guidance reflects the slice |
 
-Add S10 when the slice changes infrastructure, identity, networking or deployed dependencies, including external mocks. Add S11 when it changes deployment, configuration, dependencies, monitoring, recovery or support procedures. Complete triggered S10 and S11 before S07–S09. Update the existing baseline and runbook only where affected; do not repeat the whole foundation phase.
+Add S10 when the slice changes infrastructure, identity, networking or deployed dependencies, including external mocks. Add S11 when it changes deployment, configuration, dependencies, monitoring, recovery or support procedures. Complete triggered S10 and S11 before S07–S09. Do not apply the slice's Terraform until the security gate in the `azure-nhs-deploy` skill passes. Update the existing baseline and runbook only where affected; do not repeat the whole foundation phase.
 
 The slice's definition of done already covers unit tests, E2E tests with axe, CI and the engineering review. The loop looks for gaps. If an issue has nothing to add for the slice, close it with a short reason.
 
-**If there is time**, build the next slice with the Day 1 [Phase 6](day1-guide.md#phase-6--build-slices-35-hours) cycle, then run its loop.
+**If slice 1 is complete and there is time**, build the next slice with the Day 1 [Phase 6](day1-guide.md#phase-6--build-slices-35-hours) cycle, then run its loop.
 
 ## Working Through Issues
 
@@ -121,7 +121,7 @@ The **NHS Quality Engineer** with the `gds-service-standard` skill (issue S09 in
 - **Don't create all issues at once** — Copilot works on one at a time per repo. Create the foundation issues, then one slice loop at a time
 - **Review PRs carefully** — Copilot is good but not perfect
 - **Iterate on PRs** — request changes via review comments, Copilot will update
-- **Keep diagrams current** — Day 2 work (CI/CD, infrastructure security, network isolation) changes the deployed architecture; ask the **NHS Architect** agent in VS Code to update `docs/adr/architecture.drawio` so it reflects the final design, and export the PNGs with `scripts/export-diagrams.sh docs/adr`, before you build the documentation site
+- **Keep diagrams current** — Day 2 work (CI/CD, infrastructure security, network isolation) changes the deployed architecture; ask the **NHS Architect** agent in VS Code to update `docs/architecture/architecture.drawio` so it reflects the final design, and export the PNGs with `scripts/export-diagrams.sh docs/architecture`, before you build the documentation site
 - **Link back to discovery** — Day 1 artefacts (scenarios, personas, journeys) are key evidence for GDS points 1, 2, and 3
 
 ---
@@ -184,7 +184,7 @@ The agent will:
 1. Install `mkdocs-material` and scaffold `mkdocs.yml`
 2. Generate pages from existing artefacts — no content is invented:
    - **Home** — project overview from `README.md`
-   - **Architecture** — from `docs/adr/001-architecture.md`, `docs/adr/002-dependency-strategy.md` (including what is mocked) and the exported PNG diagrams
+   - **Architecture** — from `docs/architecture/high-level-design.md`, the ADRs in `docs/adr/` (ADR-001 says what is mocked) and the exported PNG diagrams
    - **API Reference** — scanned from `app/routers/` with all endpoints documented
    - **User Guide** — user-facing flows from `discovery/user_journeys/` and `frontend/src/pages/`
    - **Deployment** — from `infra/` and build commands in `AGENTS.md`
@@ -204,3 +204,9 @@ mkdocs serve
 ```
 
 The site provides a single artefact you can share with assessors, stakeholders, and the wider team as evidence of a complete NHS Alpha.
+
+---
+
+## End of the Workshop — Milestone Pack
+
+Ask the **NHS Delivery Lead** to run `stakeholder-pack` with the type `milestone` and the milestone name "End of the workshop", then `marp-slides` on the pack. The pack is for stakeholders: it says what the service does now, what the team learned about the riskiest assumption, which slices are complete, and the decisions needed. It has no file paths, issue numbers or commit details. A named person reviews it before you share it.

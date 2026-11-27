@@ -30,14 +30,18 @@ The alpha that you build is for learning and for the alpha assessment. It is not
 .github/
   agents/             11 role-based custom Copilot agents (1 hidden worker)
   instructions/       14 auto-applied instruction files
-  skills/             39 task skills (SKILL.md folders)
+  skills/             40 task skills (SKILL.md folders)
   workflows/          GitHub Actions
 discovery/
+  inputs/             Existing work that the team brings in: documents, designs and code
   prompts/            Prompt files for Microsoft 365 Copilot Chat (same methods as the skills)
   templates/          Blank templates for discovery logs and registers
 docs/
   README.md           This overview
   playbooks/          The phases, and one playbook for each delivery mode
+  architecture/       The high-level design and the architecture diagrams (made in the design phase)
+  adr/                One architecture decision record (ADR) for each decision (made in the design phase)
+  packs/              Stakeholder packs: discovery playback, show and tell, milestone
   alpha-readiness-issues/  Hardening and assessment issue files (made by the `alpha-readiness-issues` skill)
 scripts/
   export-diagrams.sh  Exports .drawio and .mmd diagrams to PNG (tools installed by the Dev Container)
@@ -64,7 +68,7 @@ Run the `start-project` skill to set the mode. The skill writes [`delivery-mode.
 | Phase | Goal | 2-day workshop | Multi-week |
 |---|---|---|---|
 | Discovery | Understand the problem, the users and the journeys | Pre-work | Discovery weeks |
-| Design | Agree the architecture, the dependency strategy, the stories and the slices | Day 1 | Sprint 0 |
+| Design | Review the high-level design, accept one ADR for each decision, and agree the stories and the slices | Day 1 | Sprint 0 |
 | Build | Build slice 0 (scaffold, CI, deployment), then one slice at a time as a pull request | Day 1 | Sprints |
 | Harden | Foundation issues once, then a readiness loop after each slice | Day 2 | After each slice |
 | Assess | Collect the evidence for the GDS service assessment | Day 2 | Before the assessment |
@@ -98,7 +102,7 @@ Review [`.github/instructions/org-standards.instructions.md`](../.github/instruc
 | **NHS Product Owner** | User stories, acceptance criteria, end-to-end journey coverage, recommended slices with their dependencies, and one GitHub issue for each slice |
 | **NHS Service Builder** | Scaffolds, builds, tests, and deploys the service using the selected stack, including alerting and the Azure SRE Agent. The only agent that implements stories. Leads Decide mode for hard design questions during the build |
 | **NHS Delivery Lead** | Project set-up, discovery plan, delivery records, the alpha readiness loop (foundation and slice issues) and delivery sequencing |
-| **NHS Quality Engineer** | Selects the relevant testing, review, accessibility, performance, security, and GDS skills. Leads multi-model Review mode after each slice, and at the end of each day (workshop) or sprint (multi-week) |
+| **NHS Quality Engineer** | Selects the relevant testing, review, accessibility, performance, security, and GDS skills. Leads multi-model Review mode after each slice. The slice is the unit of review |
 | **NHS Clinical Safety** | DCB0129 hazards and safety case; drafts only |
 | **NHS DPIA Advisor** | DPIA and data protection risks; the DPO or IG lead approves |
 | **NHS Content Designer** | Reviews and writes user-facing copy against NHS content guidance |
@@ -122,20 +126,20 @@ Agents use task skills for repeatable procedures. Copilot can also load skills w
 | Skill | Triggered When |
 |---|---|
 | `m365-researcher-personas` | Following the external M365 Copilot Researcher steps for persona research |
-| `nhs-architecture-design` | Turning discovery evidence into architecture options, comparisons of candidate architectures, the dependency strategy, diagrams exported to PNG, and the build context in each story |
-| `nhs-adr-writer` | Recording proposed architectural decisions |
+| `nhs-architecture-design` | Turning discovery evidence into the high-level design, architecture options, comparisons of candidate architectures, the dependency strategy (ADR-001), diagrams with Azure icons exported to PNG, and the build context in each story |
+| `nhs-adr-writer` | Recording proposed architectural decisions, one decision in each ADR |
 | `nhs-product-backlog` | Decomposing journeys, recommending slices with their dependencies, and creating one GitHub issue for each slice |
 | `nhs-user-stories` | Writing user stories and acceptance criteria |
 | `fastapi-react-azure` | Scaffolding or building with the default tech stack |
 | `azure-nhs-deploy` | Deploying to Azure and configuring Terraform |
 | `azure-sre-agent` | Adding alerting and a read-only Azure SRE Agent as code, and rehearsing an incident |
-| `github-actions-pipeline` | Creating the CI workflow in slice 0a, the deploy workflow in slice 0b, and hardening them later |
+| `github-actions-pipeline` | Creating the CI workflow in slice 0a (validated locally with `act`), the deploy workflow in slice 0b, and hardening them later |
 | `automated-testing` | Writing unit and integration tests |
 | `playwright-nhs-e2e` | Testing user journeys in a browser |
 | `code-quality-review` | Reviewing code quality and maintainability |
 | `engineering-review` | Multi-model Decide mode for hard design questions, and Review mode for built slices |
 | `security-review` | Reviewing application security |
-| `azure-infrastructure-review` | Reviewing Terraform and Azure infrastructure |
+| `azure-infrastructure-review` | Reviewing Terraform and Azure infrastructure. The security gate before each `terraform apply` |
 | `accessibility-audit` | Auditing WCAG 2.2 AA accessibility |
 | `performance-testing` | Writing load tests and measuring web performance |
 | `visual-qa` | Reviewing journeys and pages at desktop and mobile sizes |
@@ -158,7 +162,8 @@ Agents use task skills for repeatable procedures. Copilot can also load skills w
 | `interface-register` | Recording external systems and access lead times |
 | `access-tracker` | Tracking access requests and finding the ones to escalate |
 | `weekly-status` | Writing the weekly discovery status report |
-| `playback-pack` | Building the end-of-discovery playback and sign-off pack |
+| `stakeholder-pack` | Building a pack for stakeholders: the discovery playback and sign-off, a show and tell after a slice, or a milestone pack |
+| `simplified-technical-english` | Writing, rewriting or checking stakeholder text in ASD-STE100 Simplified Technical English |
 | `marp-slides` | Making an NHS-style Marp deck from any Markdown document |
 
 The discovery skills have a matching prompt file in [`discovery/prompts/`](../discovery/prompts/) or a blank template in [`discovery/templates/`](../discovery/templates/). People with only Microsoft 365 Copilot can use these. See the [discovery guide](../discovery/README.md).

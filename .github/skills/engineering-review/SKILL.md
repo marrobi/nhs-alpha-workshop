@@ -1,6 +1,6 @@
 ---
 name: engineering-review
-description: 'Use when a hard design question needs a decision (Decide mode), or when a built slice or a day of commits needs an independent review (Review mode). Runs 2 or 3 read-only NHS Engineer subagents on different models that the user chooses (asks if none are given), then combines their results.'
+description: 'Use when a hard design question needs a decision (Decide mode), or when a built slice (its pull request) needs an independent review (Review mode). The slice is the unit of review. Runs 2 or 3 read-only NHS Engineer subagents on different models that the user chooses (asks if none are given), then combines their results.'
 ---
 
 # Engineering Review
@@ -15,10 +15,10 @@ The team does **not** implement user stories. The NHS Service Builder does that,
 |---|---|---|---|---|
 | A hard design question comes up during the build | Decide | **NHS Service Builder**. It stops editing until the decision is made. | 3 | The builder loads this skill and starts the engineers itself |
 | A hard design question comes up during architecture or ADR work | Decide | **NHS Architect** | 3 | The team asks the Architect: "Decide mode: …" |
-| A slice is built, tested and committed (a pull request) | Review | **NHS Quality Engineer** | 2 | The team asks the Quality Engineer: "Review mode: commits …" |
-| End of each day (workshop) or sprint (multi-week), or a slice that changed something many stories depend on | Review | **NHS Quality Engineer** | 3 | Same as above, with the commits of the day or sprint |
+| A slice is built, tested and committed (a pull request) | Review | **NHS Quality Engineer** | 2 | The team asks the Quality Engineer: "Review mode: slice N, pull request #n" |
+| A slice that changes something that many stories depend on, for example authentication or the shared data model | Review | **NHS Quality Engineer** | 3 | Same as above |
 
-Read the review cadence in `.github/instructions/delivery-mode.instructions.md`.
+The slice is the unit of review. There is no separate review at the end of a day or a sprint. Read the review cadence in `.github/instructions/delivery-mode.instructions.md`.
 
 A hard design question is one of these:
 
@@ -35,7 +35,7 @@ Do not use the team for routine implementation choices.
 The repository does not pin models. Models change, and organisations allow different models. A person chooses the models each time the team runs:
 
 1. If the user names models in the request, use those models.
-2. If the user does not name models, **stop and ask** before you start any engineer. Ask for 2 models for a slice review, or 3 models for Decide mode or an end-of-day review. Suggest models that are available in this session, from **different providers** where possible, with strong code and review capability. Do not choose the models yourself, and do not start the engineers until the user answers.
+2. If the user does not name models, **stop and ask** before you start any engineer. Ask for 2 models for a slice review, or 3 models for Decide mode or a slice that many stories depend on. Suggest models that are available in this session, from **different providers** where possible, with strong code and review capability. Do not choose the models yourself, and do not start the engineers until the user answers.
 3. If the user names fewer models than the mode needs, ask for the others. If the user agrees, you can use the same model for more than one engineer. Record this in the report.
 4. Start each engineer as an `NHS Engineer` subagent and pass its model as the model parameter of the subagent call. In VS Code, the lead can also ask in its prompt: "Use a subagent with <model name> …".
 5. The lead's own model must be in the same or a higher cost tier than the engineers' models. VS Code does not run a subagent whose model is in a higher tier than the main chat's model. If a model that the user names is in a higher tier, tell the user and ask for another model.
@@ -48,7 +48,7 @@ The repository does not pin models. Models change, and organisations allow diffe
 - Decide on evidence, not votes. Prefer repository evidence, executable tests, security and operational safety, and the smallest complete solution.
 - The lead and the engineers never edit repository files and never commit. Fixes go back to the NHS Service Builder.
 - If a required tool, container or service is unavailable, stop and report it. Never invent results.
-- Make every engineer prompt self-contained. Include the mode, the question or the exact commit SHAs, the relevant files, acceptance criteria, ADRs and repository rules, the validation commands, and the progress-file path.
+- Make every engineer prompt self-contained. Include the mode, the question or the exact commit SHAs that you found in "Fix the scope", the relevant files, acceptance criteria, ADRs and repository rules, the validation commands, and the progress-file path.
 - To run engineers as separate chats, to monitor them, and for progress logs and shared-machine limits, read [operations.md](./references/operations.md).
 
 ## Review isolation
@@ -69,8 +69,14 @@ People make the final decision. Aim to finish within 30 minutes.
 
 ## Review mode
 
-1. **Fix the scope.** Record the base commit and every commit SHA in the slice. Make sure that the review checkout is at those commits and has no later builder changes.
-2. **Start the engineers.** Use 2 engineers for a slice review and 3 for an end-of-day review. Each engineer reviews the same commits independently.
+1. **Fix the scope.** The user gives the slice and its pull request number. Do not ask the user to paste commit SHAs. Find them yourself:
+
+   ```bash
+   gh pr view <number> --json number,title,baseRefName,baseRefOid,headRefName,headRefOid,commits,files
+   ```
+
+   Record the base commit, the head commit and every commit SHA in the pull request. If there is no pull request yet, ask for the branch name, and use `git merge-base main <branch>` and `git log --format=%H <base>..<branch>`. If `gh` is not signed in, stop and tell the user to run `gh auth login`. Make sure that the review checkout is at the head commit and has no later builder changes.
+2. **Start the engineers.** Use 2 engineers for a slice review and 3 for a slice that many stories depend on. Each engineer reviews the same commits independently.
 3. **What to check.**
    - The acceptance criteria of the stories.
    - `AGENTS.md`, `.github/instructions/` and the ADRs.
@@ -78,7 +84,7 @@ People make the final decision. Aim to finish within 30 minutes.
    - Secrets and personal data in logs.
    - NHS Design System use and WCAG 2.2 AA.
    - Test coverage, including E2E and accessibility checks.
-   - No mocks inside the application, and no in-process mocks of external services in integration tests. External mock services must be listed in `docs/adr/002-dependency-strategy.md`.
+   - No mocks inside the application, and no in-process mocks of external services in integration tests. External mock services must be listed in `docs/adr/001-dependency-strategy.md`.
 4. **Combine the findings.** Remove duplicates. Check each disputed claim, and each claim from only one engineer, against the code yourself. Record disagreements and how you resolved them. Use the severity levels in `.github/instructions/review-agent-pattern.instructions.md`.
 
 Aim to finish a slice review within 30 minutes. The delivery team gives Critical and High findings to the NHS Service Builder, which fixes them before the slice is merged.

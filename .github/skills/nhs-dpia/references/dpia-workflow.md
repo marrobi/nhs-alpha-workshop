@@ -58,14 +58,14 @@ For each risk in Step 5, document:
 
 ### Step 6a — Verify Implementation Status
 
-**CRITICAL**: For every technical measure listed in Step 6, you must **search the actual codebase** to verify whether it is implemented, not just planned. Do not rely on the architecture ADR, tech stack instructions, or intended design — these describe what *should* exist, not what *does* exist.
+**CRITICAL**: For every technical measure listed in Step 6, you must **search the actual codebase** to verify whether it is implemented, not just planned. Do not rely on the high-level design, the ADRs, tech stack instructions, or intended design — these describe what *should* exist, not what *does* exist.
 
 For each measure, search for concrete evidence:
 
 | Claim | Where to verify |
 |---|---|
 | Managed Identity | Terraform files: look for `identity { type = "SystemAssigned" }` on the deployed resource |
-| Secrets in Key Vault | Terraform: Key Vault resource + access policy. App code: `os.environ` or Key Vault SDK usage, **not** hardcoded values |
+| Secrets in Key Vault | Terraform: Key Vault resource with RBAC authorisation and a `Key Vault Secrets User` role assignment (not an access policy). App code: `os.environ` or Key Vault SDK usage, **not** hardcoded values |
 | RBAC role assignments | Terraform: `azurerm_role_assignment` resources with least-privilege roles |
 | Encryption at rest | Terraform: database/storage encryption config. Not just "Azure does this by default" — verify it's not disabled |
 | TLS/HTTPS only | Terraform: `https_only = true` on App Service. Middleware: HSTS header |
@@ -94,7 +94,7 @@ Include the verification results in the DPIA output as a table:
 | PII logging filter | ❌ Not implemented | No middleware found | **Gap: needs implementation** |
 ```
 
-**Never mark a control as implemented based on the ADR, tech stack file, or instructions alone.** These describe intent. Only running code counts as evidence.
+**Never mark a control as implemented based on the high-level design, an ADR, the tech stack file, or instructions alone.** These describe intent. Only running code counts as evidence.
 
 ### Step 7 — Sign Off and Record Outcomes
 

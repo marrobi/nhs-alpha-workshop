@@ -14,15 +14,15 @@ The discovery notes record the constraints, the riskiest assumptions, the scope 
 
 | Who | What they do |
 |---|---|
-| NHS Discovery Analyst agent | Makes the file from this template. Drafts and updates the sections from the scenario, the journeys, the workshop notes, the interface register and the RAID log. Marks each new or changed row `Draft` |
+| NHS Discovery Analyst agent | The only agent that makes this file and the "Steer" section. If the file exists, it checks and updates the sections. It does not make them again. Makes the file from this template. Drafts and updates the sections from the scenario, the journeys, the workshop notes, the interface register and the RAID log. Marks each new or changed row `Draft` |
 | `workshop-to-actions` skill | Proposes changes after a workshop. Marks them `Draft` |
 | Other agents | Read the file only. If they find a change, they tell the user. They do not edit the file |
-| The team (people) | Review each `Draft` row and change it to `Reviewed`, or correct it. Agree the steer |
-| The product owner | Agrees the scope and the steer. Only a named person can set a row to `Agreed` |
+| The team (people) | Review each `Draft` row and change it to `Reviewed`, or correct it. Agree the steer. A person can tell an agent to record the change |
+| The product owner | Agrees the scope and the steer. Only a named person can agree a row. The person can tell an agent to record it |
 
 ## Rules
 
-- An agent never sets a row to `Reviewed` or `Agreed`, and never writes a name in "Agreed by" or "Reviewed by".
+- An agent never decides that a row is `Reviewed` or `Agreed`. A named person can tell an agent to record it. The agent writes the name, the role and the date, and adds "Recorded by agent on the instruction of [name]" to the change history.
 - Review the file before the design phase, and after each workshop that changes it. In multi-week delivery, review it each week and before the playback.
 - The design phase starts only when the "Steer" section is `Agreed`.
 - Mark what we know and what we assume. Write `Assumption:` before an assumption.
@@ -61,7 +61,7 @@ Types: Technical, Legislative, Clinical safety, Organisational, Commercial, Time
 
 ## Steer
 
-The steer tells the design phase what to build first. The product owner agrees it.
+The steer tells the design phase what to build first. The product owner agrees it. The NHS Discovery Analyst drafts it once. Later steps check it and propose changes as `Draft`. They do not write a second steer.
 
 | Item | Value |
 |---|---|

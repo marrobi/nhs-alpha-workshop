@@ -9,7 +9,7 @@ You turn agreed user and service needs into a testable, prioritised backlog. Do 
 
 ## Before you start
 
-Check that `docs/adr/001-architecture.md` and `docs/adr/002-dependency-strategy.md` exist. If they do not exist, stop. Tell the user to run the **NHS Architect** agent with the `nhs-architecture-design` skill first. Do not write stories without the architecture.
+Check that `docs/architecture/high-level-design.md` and `docs/adr/001-dependency-strategy.md` exist. If they do not exist, stop. Tell the user to run the **NHS Architect** agent with the `nhs-architecture-design` skill first. Do not write stories without the high-level design.
 
 ## Skills
 

@@ -45,7 +45,10 @@ terraform init
 terraform plan -var="app_name=my-service" -out=tfplan
 ```
 
-### 3. Review the plan before applying
+### 3. Check the security gate and review the plan before applying
+
+Check the security gate (see "Security Gate" below). If it is not met, stop and tell the user.
+
 
 **Always read the `tfplan` output before running `apply`.** Resources being
 destroyed or recreated without warning have delayed deployments — never apply a
@@ -108,17 +111,39 @@ az webapp config set \
 curl "https://app-${APP_NAME}-dev.azurewebsites.net/api/health"
 ```
 
-## Key Terraform Resources
+## Security Gate
 
-| Resource | Terraform Type |
-|---|---|
-| Resource Group | `azurerm_resource_group` |
-| App Service Plan | `azurerm_service_plan` |
-| Web App | `azurerm_linux_web_app` |
-| Key Vault | `azurerm_key_vault` |
-| Key Vault Access Policy | `azurerm_key_vault_access_policy` |
-| Managed Identity | `azurerm_user_assigned_identity` |
-| Application Insights | `azurerm_application_insights` |
+Nothing is deployed until it is secure. Before each `terraform apply`, from VS Code or from a pipeline:
+
+1. The NHS Quality Engineer has reviewed the Terraform that you will apply with the `azure-infrastructure-review` skill. The report is `docs/infra-security-review.md`, and it names the commit that it reviewed.
+1. Before the **first** deployment (slice 0), the NHS Quality Engineer has also reviewed the scaffold with the `security-review` skill.
+1. No Critical or High finding from these reviews is open.
+
+If the Terraform changed after the review, the change needs a review first: issue F03 for the foundation changes, or issue S10 for a slice (see the `alpha-readiness-issues` skill).
+
+## Cover the Full Architecture
+
+The Terraform creates the whole architecture that the team agreed — no more and no less. The source is the **Components** table and the diagram in `docs/architecture/high-level-design.md`, and the ADRs. Do not use a fixed list of resources, and do not add resources that the architecture does not have.
+
+1. For each row of the Components table, write the Terraform resource types in its "Terraform resource type" column.
+1. Add the supporting resources that the row needs, from its other columns. Examples:
+   - "Network access" is "Private endpoint only": the private endpoint, the private DNS zone and its VNet link, and the VNet and subnet if the architecture has them.
+   - "Identity and roles" names a role: the managed identity and one role assignment for each role.
+   - The component sends logs to monitoring that the architecture has: a diagnostic setting.
+1. Add each external mock service in `docs/adr/001-dependency-strategy.md`.
+1. If a component needs a resource that the Components table does not show, or the table does not agree with `.github/instructions/nhs-security.instructions.md`, stop and ask the NHS Architect to update the high-level design. Do not decide the architecture in Terraform.
+
+Use RBAC authorisation for Key Vault, if the architecture has a Key Vault. Do not use `azurerm_key_vault_access_policy`.
+
+### Check that the Terraform is complete
+
+After `terraform plan -out=tfplan`, list the resource types in the plan:
+
+```bash
+terraform show -json tfplan | python3 -c "import collections, json, sys; print(collections.Counter(c['type'] for c in json.load(sys.stdin)['resource_changes']))"
+```
+
+Make a table with one row for each row of the Components table: the component, the Terraform resource types that it needs, and whether each type is in the plan. Also list each resource in the plan that is not in the architecture. Put the table in the pull request description. If a component is missing, or the plan has a resource that the architecture does not have, fix it, or stop and ask the user. Do not open the pull request until the plan and the architecture agree.
 
 ## Rules
 
@@ -128,11 +153,13 @@ curl "https://app-${APP_NAME}-dev.azurewebsites.net/api/health"
 - TLS: minimum 1.2, HTTPS only
 - Tags: `project = var.app_name`, `environment = var.environment`
 - Naming: always include `var.app_name` — multiple Alphas may share a subscription
+- Security gate: never apply Terraform until the security gate passes
+- Completeness: the plan matches the architecture in the high-level design (see "Cover the Full Architecture")
 - Plan review: always inspect `tfplan` before `apply`, summarise it for the user,
   and wait for confirmation — never apply a plan with unexpected `-` (destroy) or
   `-/+` (recreate) changes
-- External mock services: deploy each mock listed in `docs/adr/002-dependency-strategy.md` with the same network, identity and naming rules as the application (for example `app-${APP_NAME}-mock-<system>-dev`). Never expose a mock with real data — synthetic data only
-- Runbook: keep a "What is mocked in this alpha" section in `docs/runbook.md` that matches ADR-002
+- External mock services: deploy each mock listed in `docs/adr/001-dependency-strategy.md` with the same network, identity and naming rules as the application (for example `app-${APP_NAME}-mock-<system>-dev`). Never expose a mock with real data — synthetic data only
+- Runbook: keep a "What is mocked in this alpha" section in `docs/runbook.md` that matches ADR-001
 
 ## References
 

@@ -36,6 +36,8 @@ Open your repository in GitHub Codespaces or VS Code with the provided Dev Conta
 
 Create a new branch for your discovery work: `git checkout -b discovery`
 
+**Bring in existing work.** If your team already has documents, research, designs or code, put them in [`inputs/`](inputs/README.md). Then ask the **NHS Discovery Analyst** to map them to the discovery documents. Do this before step 2.
+
 ### 2. Define the Scenario & Problem Statement
 
 In Copilot Chat, run:
@@ -102,9 +104,9 @@ Record these in `discovery/discovery-notes.md`. Use the template in [`templates/
 - **Riskiest assumptions**: what must be true for the service to work, and how the alpha tests each one
 - **Scope**: what the alpha builds, and what it does not build
 
-Ask the **NHS Discovery Analyst** agent to make the file from the template and draft each section from the scenario, the journeys, the workshop notes and the logs. The agent marks each row `Draft`.
+Ask the **NHS Discovery Analyst** agent to make the file from the template and draft each section, including the "Steer" section, from the scenario, the journeys, the workshop notes, the logs and `discovery/inputs/`. The agent marks each row `Draft`. The NHS Discovery Analyst is the only agent that makes this file. If the file exists, the agent checks and updates it, and does not make it again.
 
-**People must review the file.** An agent drafts it, but the team owns it. Check each `Draft` row, correct it, and change its status to `Reviewed`. Only a named person can set a row to `Agreed`. Review the file again after each workshop that changes it.
+**People must review the file.** An agent drafts it, but the team owns it. Check each `Draft` row, correct it, and change its status to `Reviewed`. Only a named person can agree a row. You can edit the file yourself, or tell the agent in the chat, for example "Jo Smith, product owner, agrees the steer". The agent records the name, the role and the date. Review the file again after each workshop that changes it.
 
 ### 6. Collate the open questions and agree the direction
 
@@ -114,7 +116,7 @@ Do this step in both delivery modes. Do it before the design phase, so that the 
 1. Get a direction for each open question that blocks the first slice. Record who gave the direction, and when.
 1. Agree the priority journey and the riskiest assumption. The product owner or the team gives the steer.
 1. Write down a candidate for the first slice. A slice is a **thin slice** (the shortest end-to-end path that proves one assumption) or a **journey slice** (one complete journey).
-1. Record the steer in the "Steer" section of `discovery/discovery-notes.md`: the priority journey, the riskiest assumption, the first slice candidate and its type, and who agreed them and when. The product owner agrees the steer and sets its status to `Agreed`. The NHS Architect reads this section.
+1. Check the "Steer" section of `discovery/discovery-notes.md` that the NHS Discovery Analyst drafted in step 5: the priority journey, the riskiest assumption, the first slice candidate and its type. The product owner agrees it. The NHS Architect reads this section.
 1. List the external systems in `discovery/interface-register.md`. Write a draft alpha approach for each system: real, sandbox, mock or not used.
 1. Hold a short alignment session with the team. In multi-week delivery, the playback does this.
 
@@ -133,10 +135,10 @@ These skills help you to run discovery workshops and to keep the records up to d
 | Record external systems | `discovery/interface-register.md` | `interface-register` skill | [`templates/interface-register.md`](templates/interface-register.md) |
 | Track access requests | `discovery/access-tracker.md` | `/access-tracker` | [`prompts/access-tracker.md`](prompts/access-tracker.md) and [`templates/access-tracker.md`](templates/access-tracker.md) |
 | Write the weekly status | `discovery/status/YYYY-MM-DD.md` | `/weekly-status` | [`prompts/weekly-status.md`](prompts/weekly-status.md) |
-| Build the playback and sign-off pack | `discovery/playback/playback-pack.md` | `/playback-pack` | [`prompts/playback-pack.md`](prompts/playback-pack.md) |
+| Build a stakeholder pack: the discovery playback and sign-off, a show and tell, or a milestone | `docs/packs/YYYY-MM-DD-<type>.md` and a team notes file | `/stakeholder-pack` | [`prompts/stakeholder-pack.md`](prompts/stakeholder-pack.md) |
 | Make slides from a document | `<source-dir>/slides/<source-name>-deck.md` | `/marp-slides` | Copilot in PowerPoint |
 
-To make slides with Microsoft 365 Copilot only, open PowerPoint. Ask Copilot in PowerPoint to make a deck from the source document, for example the status report or the playback pack. You do not need Marp.
+To make slides with Microsoft 365 Copilot only, open PowerPoint. Ask Copilot in PowerPoint to make a deck from the source document, for example the status report or the stakeholder pack. You do not need Marp.
 
 ### 8. Merge your discovery branch
 
@@ -168,7 +170,7 @@ Before the design phase, confirm that you have:
 - `discovery/open-questions.md` — open questions and the direction for each
 - `discovery/prompts/` — prompt files for Microsoft 365 Copilot Chat, one for each skill that you can use in a chat
 - `discovery/templates/` — blank templates for the logs and registers
-- `discovery/workshops/`, `discovery/status/`, `discovery/playback/` — workshop packs, status reports and the playback pack (made when you use them)
+- `discovery/workshops/`, `discovery/status/` — workshop packs and status reports (made when you use them). Stakeholder packs, including the discovery playback, go in `docs/packs/`
 - `.github/skills/` — the GitHub Copilot skills for the workflow
 
 ## References

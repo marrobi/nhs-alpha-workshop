@@ -16,7 +16,7 @@ Before using this skill, the following must exist:
 - Application code deployed and running (backend + frontend)
 - `discovery/user_journeys/data/journey-*.md` — user journeys from discovery
 - `user_stories/story-*.md` — user stories with acceptance criteria
-- `docs/adr/001-architecture.md` — architecture (routes, endpoints, data models)
+- `docs/architecture/high-level-design.md` — high-level design (routes, endpoints, data models)
 - The Visual QA review should have passed, and the Playwright E2E tests should pass
 
 ## Workflow
@@ -27,7 +27,7 @@ Before writing any script, build a **complete map** of the service:
 
 1. Read **all user journeys** from `discovery/user_journeys/data/journey-*.md` — extract Main Flow tables, Decision Points, and actor interactions
 2. Read **all user stories** from `user_stories/story-*.md` — extract acceptance criteria and functional flows
-3. Read the **ADR** from `docs/adr/001-architecture.md` — extract routes, API endpoints, data models
+3. Read the **high-level design** from `docs/architecture/high-level-design.md` — extract routes, API endpoints, data models
 4. Read **frontend router config** — discover all page routes from the React router
 5. Read **backend routers** in `app/routers/` — discover all API endpoints
 6. Build a **route map** listing every page and its purpose

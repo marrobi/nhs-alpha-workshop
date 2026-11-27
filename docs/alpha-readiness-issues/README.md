@@ -3,7 +3,7 @@
 The **NHS Delivery Lead** fills this directory with the `alpha-readiness-issues` skill. The readiness work is a loop:
 
 - **Foundation mode** runs once, after slice 0b or slice 1. It writes `foundation/F01`–`F04`: CI/CD hardening, alerting and the Azure SRE Agent (optional), the infrastructure security review and the runbook.
-- **Slice mode** runs after each slice is merged. It writes `slice-N/S01`–`S09`: test gaps, code quality, security, accessibility, performance, content, clinical safety, the DPIA and the GDS evidence for that slice. Add S10 for changed infrastructure or deployed dependencies, and S11 for changed operational guidance; complete these before S07–S09. The foundation baseline remains once-only.
+- **Slice mode** runs after each slice is merged. It writes `slice-N/S01`–`S09`: test gaps, code quality, security, accessibility, performance, content, clinical safety, the DPIA and the GDS evidence for that slice. Add S10 for changed infrastructure or deployed dependencies, and S11 for changed operational guidance; complete these before S07–S09, and complete S10 before anyone applies the slice's Terraform. The infrastructure baseline review runs in slice 0a, before the first deploy.
 
 The skill reads the actual tech stack, architecture, organisational standards and code. In slice mode, it reads the slice's stories and the diff of its merged pull request. It prepares one issue file for each piece of work, with precise acceptance criteria.
 

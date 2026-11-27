@@ -75,12 +75,9 @@ infra/
 
 ### Infrastructure — Terraform + Azure
 
-1. Write Terraform in `infra/` using `var.app_name` for resource naming:
-   - Resource Group, App Service Plan (Linux, B1), Linux Web App
-   - Key Vault with Managed Identity access policy
-   - Application Insights
-   - All in `uksouth` region
-2. Run `terraform init && terraform plan` to validate
+1. Write Terraform in `infra/` using `var.app_name` for resource naming, in the `uksouth` region. Follow "Cover the Full Architecture" in the `azure-nhs-deploy` skill: the Terraform creates each component in the high-level design.
+2. Run `terraform init`, `terraform validate` and `terraform plan -out=tfplan`.
+3. Check that the plan matches the architecture, as the `azure-nhs-deploy` skill says.
 
 ### Testing
 
@@ -101,7 +98,7 @@ cd frontend && npm ci && npm run dev
 # Build for production
 cd frontend && npm run build && cd ..
 
-# Terraform
+# Terraform. Apply only after the security gate in the azure-nhs-deploy skill passes
 cd infra && terraform init && terraform plan -var="app_name=my-service" -out=tfplan
 terraform apply tfplan
 

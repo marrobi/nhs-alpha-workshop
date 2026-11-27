@@ -48,4 +48,4 @@ If `docs/dpia/dpia.md` does not exist, create it, following the ICO 8-step struc
 
 ### Update for a slice
 
-When an alpha readiness issue asks you to update the DPIA for slice N, and `docs/dpia/dpia.md` exists, **update it in place**. Do not rewrite it. Add the personal data, processing activities, recipients and processors that the slice adds. Add a note for each external mock service that the slice uses (see `docs/adr/002-dependency-strategy.md`): it holds synthetic data only, and the move to the real system needs a DPIA review. Record the slice number for each change.
+When an alpha readiness issue asks you to update the DPIA for slice N, and `docs/dpia/dpia.md` exists, **update it in place**. Do not rewrite it. Add the personal data, processing activities, recipients and processors that the slice adds. Add a note for each external mock service that the slice uses (see `docs/adr/001-dependency-strategy.md`): it holds synthetic data only, and the move to the real system needs a DPIA review. Record the slice number for each change.

@@ -36,6 +36,7 @@ The [kit overview](docs/README.md) gives the phases, agents and skills.
 ## Start
 
 1. Run the `/start-project` skill in GitHub Copilot Chat. Choose the delivery mode.
+1. If your team already has documents, research, designs or code, put them in [discovery/inputs/](discovery/inputs/README.md).
 1. Run the `/problem-statement` skill. The skill creates the discovery scenario and replaces this file with a README for your service. If you have only Microsoft 365 Copilot, use the prompt file [discovery/prompts/problem-statement.md](discovery/prompts/problem-statement.md).
 1. In multi-week mode, run the `/discovery-plan` skill.
 

@@ -72,7 +72,7 @@ The report is cumulative. Each slice adds evidence, and the final run before the
 
 **Final position** (end of Day 2, or before the assessment): update each status and gap from all the evidence. Do not remove the slice entries.
 
-**Mocked dependencies.** Read `docs/adr/002-dependency-strategy.md`. For each external mock service that a journey depends on, list it under "Gaps" for points 2 and 13, with the plan and the access request (`AR-` identifier) to move to the real system. A point that depends on a mock cannot be ✅ Met for that journey.
+**Mocked dependencies.** Read `docs/adr/001-dependency-strategy.md`. For each external mock service that a journey depends on, list it under "Gaps" for points 2 and 13, with the plan and the access request (`AR-` identifier) to move to the real system. A point that depends on a mock cannot be ✅ Met for that journey.
 
 ## Rules
 

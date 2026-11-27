@@ -56,7 +56,7 @@ Use this workflow to prepare an NHS Alpha service for assessment. Map concrete e
 
 ### 11. Choose the right tools and technology
 - **Evidence**: Technology choices documented with rationale
-- **NHS Alpha**: ADRs in `docs/adr/` explaining technology choices — see `tech-stack.instructions.md` for current stack
+- **NHS Alpha**: the high-level design in `docs/architecture/high-level-design.md`, and one ADR for each decision in `docs/adr/` explaining technology choices — see `tech-stack.instructions.md` for current stack
 - **Check**: Are ADRs present? Do they follow the ADR template?
 
 ### 12. Make new source code open

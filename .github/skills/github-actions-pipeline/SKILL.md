@@ -9,7 +9,7 @@ Use this skill to build GitHub Actions pipelines for NHS digital services. Pipel
 
 ## Your Capabilities
 
-You create GitHub Actions workflow files, Dependabot configuration, and branch protection recommendations. You can run and test pipeline steps locally to validate them before committing.
+You create GitHub Actions workflow files, Dependabot configuration, and branch protection recommendations. You validate the CI workflow locally with `act` before you open a pull request.
 
 ## Modes
 
@@ -64,7 +64,7 @@ Read `tech-stack.instructions.md` for the hosting platform and build commands. G
 1. Authenticate to Azure using OpenID Connect (OIDC) — never use service principal secrets
 2. Setup language runtimes from tech stack
 3. Install dependencies and build frontend for production
-4. Package application for deployment, and each external mock service listed in `docs/adr/002-dependency-strategy.md`
+4. Package application for deployment, and each external mock service listed in `docs/adr/001-dependency-strategy.md`
 5. Deploy using the platform CLI (e.g. `az webapp deploy`)
 6. Verify health endpoint returns 200
 
@@ -95,8 +95,29 @@ Generate `.github/dependabot.yml` with ecosystems matching `tech-stack.instructi
 3. Check if `.github/workflows/deploy.yml` exists — create or update it
 4. Check if `.github/dependabot.yml` exists — create it
 5. Validate workflow syntax: `actionlint` if available, or manual review of YAML
-6. Run a dry-run of CI steps locally to verify (ruff, pytest, terraform validate)
+6. Validate the CI pipeline locally with `act` (see "Validate the CI pipeline locally")
 7. Recommend branch protection rules to the team
+
+## Validate the CI pipeline locally
+
+Use [nektos/act](https://github.com/nektos/act) to run the CI workflow on your machine before you push. The Dev Container installs a pinned version with `.devcontainer/install-act.sh`. `act` runs each job in Docker.
+
+1. List the jobs: `act pull_request --list`.
+2. Run the CI workflow for a pull request event:
+
+   ```bash
+   act pull_request --workflows .github/workflows/ci.yml
+   ```
+
+3. If a job fails, fix the workflow or the code, and run `act` again. Do not open the pull request until each CI job passes in `act`, or you have told the user which job `act` cannot run and why.
+
+Use `act` only to validate the CI pipeline. Do not use it to deploy:
+
+- Do not run `deploy.yml` with `act`. The deploy uses OpenID Connect (OIDC), which works only in GitHub Actions.
+- Do not give `act` Azure credentials or other secrets.
+- Some steps do not work in `act`, for example GitHub-hosted secret scanning or steps that need the GitHub token. Skip them with the `--job` option, or with `if: ${{ !env.ACT }}` in the workflow, and tell the user which steps `act` skipped. GitHub Actions still runs them on the pull request.
+
+If `act` or Docker is not available, stop and tell the user. Do not say that CI passes locally if you did not run it.
 
 ## MCP Servers
 

@@ -108,6 +108,8 @@ Create as a **new file** at `docs/clinical-safety/safety-case-report.md`:
 
 ## Rules
 
+- `simplified-technical-english` for the safety case summary and the hazard descriptions.
+
 - Always use the SIREN methodology — don't skip categories
 - Score conservatively — when in doubt, use the higher severity
 - Every hazard must have at least one mitigation

@@ -77,10 +77,19 @@ Ask me for these inputs if I did not give them:
 1. Remove duplicates. If two questions are the same, keep one and list both sources.
 1. Do not add a question that is already in the open questions log. Give its `Q-` identifier instead.
 1. For each question, write what it blocks: a slice, a story, or "None".
-1. Sort the questions. Put the questions that block the first slice first.
+1. Sort the questions in this order, and keep this order for the rest of the method:
+   1. The questions that block the first slice.
+   1. The questions that block other slices or stories.
+   1. The questions that block nothing.
+   In each group, sort by the `Q-` identifier, oldest first.
 1. For each question, suggest who can give the direction. If you do not know, write "Owner needed".
-1. Ask me for a direction for each question that blocks the first slice. **Stop and wait for my answers.**
-1. If a direction is a large decision, tell me to record it in the decision log.
+1. Ask me for a direction for each question that blocks the first slice. Ask the questions in the sorted order. Ask them all in one set, not one at a time in different places. **Stop and wait for my answers.**
+1. For each direction, ask me for the name and the role of the person who gave it, and the date. Do not assume that the person is me. Do not write a direction without a name. If I do not know the name, keep the status `Open`.
+1. Decide if each direction is a decision. A direction is a decision if it chooses between options, changes the scope, or changes the technology, clinical safety or data protection. For each decision:
+   1. Add a row to the decision log with the next free `DEC-` identifier. Write the `Q-` identifier in its "Source" column.
+   1. Write the `DEC-` identifier in the "Linked decision" column of the question.
+   1. If the decision is large, say that it needs an architecture decision record (ADR).
+1. Show me the questions that are still open, in the sorted order.
 
 ### Output template for collate mode
 

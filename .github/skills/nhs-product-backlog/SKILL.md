@@ -12,11 +12,11 @@ Produce user story files and a build backlog. Do **not** write application code,
 ## Prerequisites
 
 Before using this skill, the architecture must already be designed. Run the **NHS Architect** role first — it produces:
-- `docs/adr/001-architecture.md` — agreed architecture with API endpoints, data models, frontend pages, and journey priority order
-- `docs/adr/002-dependency-strategy.md` — what is real, sandbox or mock for each dependency in the alpha
+- `docs/architecture/high-level-design.md` — reviewed high-level design with API endpoints, data models, frontend pages, and journey priority order
+- `docs/adr/001-dependency-strategy.md` — what is real, sandbox or mock for each dependency in the alpha
 - Discovery artefacts: `discovery/scenarios/scenario.md`, `discovery/personas/persona-report.md`, `discovery/user_journeys/data/journey-*.md`
 
-**Guard**: if `docs/adr/001-architecture.md` or `docs/adr/002-dependency-strategy.md` does not exist, stop. Tell the user to run the **NHS Architect** agent with the `nhs-architecture-design` skill first. Do not write stories without them.
+**Guard**: if `docs/architecture/high-level-design.md` or `docs/adr/001-dependency-strategy.md` does not exist, stop. Tell the user to run the **NHS Architect** agent with the `nhs-architecture-design` skill first. Do not write stories without them.
 
 ## User Story Standards
 
@@ -30,7 +30,7 @@ Read all input artefacts:
 1. `discovery/scenarios/scenario.md` — problem statement and scope
 2. `discovery/personas/persona-report.md` — the personas this service is for
 3. `discovery/user_journeys/data/journey-*.md` — the journeys to decompose
-4. `docs/adr/001-architecture.md` — API endpoints, data models, frontend pages, and priority order
+4. `docs/architecture/high-level-design.md` — API endpoints, data models, frontend pages, and priority order
 
 Summarise what you found and confirm with the user:
 > I've read the discovery artefacts and architecture. Here are the journeys I'll decompose into stories: [list]. Is this correct?
@@ -39,18 +39,19 @@ Summarise what you found and confirm with the user:
 
 ### Step 2 — Decompose Journeys into Stories
 
-For each journey (in priority order from the ADR), identify the discrete user stories. Each journey typically produces 3–8 stories.
+For each journey (in priority order from the high-level design), identify the discrete user stories. Each journey typically produces 3–8 stories.
 
 **How to decompose a journey into stories:**
 - Each step or decision point in the journey that delivers independent value is a candidate story
 - A story should be implementable in isolation — it has a clear API endpoint, frontend page/component, or data operation
 - Use the personas from the persona report (not the generic archetypes) as the "As a..." in each story
-- Map each story to the technical design in the ADR — the API endpoint, data model, and frontend page it requires
+- Map each story to the technical design in the high-level design — the API endpoint, data model, and frontend page it requires
+- **Check that each decision has an ADR.** For each story, find the design decisions that it relies on (for example the data store, authentication, an integration or a retention period). Check that each decision has a row with an ADR in the "Decisions" table of the high-level design. List each decision without an ADR in the "Decisions without an ADR" section of `user_stories/backlog.md`. Tell the user. The NHS Architect writes these ADRs in its second pass. Do not write ADRs yourself
 
 **Story scope rules:**
 - Do not create stories for documentation tasks — documentation is not a user story
 - Stories that require Azure services (Entra ID, Azure Monitor, Key Vault, etc.) are valid — the Service Builder will implement them using real Azure SDKs and configuration
-- Stories that require NHS API integrations are valid — use the alpha approach in `docs/adr/002-dependency-strategy.md`: the real system, the NHS sandbox, or the external mock service
+- Stories that require NHS API integrations are valid — use the alpha approach in `docs/adr/001-dependency-strategy.md`: the real system, the NHS sandbox, or the external mock service
 - Every journey step gets a story — do not defer or filter out stories based on infrastructure complexity
 
 **Gap analysis — after decomposing each journey:**
@@ -87,7 +88,7 @@ Save each story as a separate file in `user_stories/` **before** presenting them
 # Story NNN — [Title]
 
 **Journey**: [journey name/file reference]
-**Priority**: [number from ADR priority order]
+**Priority**: [number from the journey priority in the high-level design]
 **Slice**: [slice number, added in Step 6]
 **Status**: Not ready — build context incomplete
 
@@ -127,7 +128,7 @@ So that [benefit].
 - **Data model**: [entities and fields read or written]
 - **Pages and components**: [route — NHS Design System components]
 - **Files to create or change**: [paths]
-- **External dependencies**: [system — Real / Sandbox / Mock (from ADR-002) — `[SYSTEM]_BASE_URL`]
+- **External dependencies**: [system — Real / Sandbox / Mock (from ADR-001) — `[SYSTEM]_BASE_URL`]
 - **Synthetic data**: [records the story needs]
 - **Validation commands**: [exact test and lint commands]
 ```
@@ -173,10 +174,10 @@ Example: the journey "Book an appointment" has 5 steps: sign in, find a slot, ch
 **Slice 0** is always the walking skeleton: the scaffold, the shared layout, the CI pipeline and the deployment. It has no user stories. The NHS Service Builder builds it.
 
 **How to recommend slices:**
-1. Start from the journey order that the user agreed with the NHS Architect (in `docs/adr/001-architecture.md`).
+1. Start from the journey order that the user agreed with the NHS Architect (in `docs/architecture/high-level-design.md`).
 2. **Ask the user** which slice type they want for the first slice: thin slice or journey slice. Give your recommendation and the reason.
 3. Put the stories for each slice together. Each slice must be demonstrable end to end on the deployed service.
-4. **Record the dependencies.** For each slice, list the slices it depends on, and the external dependencies with their alpha approach from `docs/adr/002-dependency-strategy.md` (real, sandbox or mock).
+4. **Record the dependencies.** For each slice, list the slices it depends on, and the external dependencies with their alpha approach from `docs/adr/001-dependency-strategy.md` (real, sandbox or mock).
 5. **Mark the slices that can run in parallel.** Two slices can run in parallel only if neither depends on the other, and they do not change the same pages, data model or migrations.
 6. Order the slices: the user's priority and the riskiest assumption first, then the dependencies.
 
@@ -206,10 +207,39 @@ flowchart LR
 **Depends on**: Slice 0
 **External dependencies**: [system — Real / Sandbox / Mock]
 **Can run in parallel with**: [Slice N, or none]
+**Status**: Not started / In progress / Complete
 **Issue**: #[number]
 - Story 001 — [title] — Ready
 - Story 002 — [title] — Not ready (Q-003)
+
+## Decisions without an ADR
+
+| Decision | Stories that rely on it | ADR |
+|---|---|---|
+| [decision] | story-NNN | To write in the NHS Architect second pass |
+
+## Moved stories
+
+| Story | From slice | To slice | Reason | Date |
+|---|---|---|---|---|
 ````
+
+### Step 6b — Complete a Slice or Move Its Stories
+
+This step is the single source for when a slice is complete. Playbooks and agents link here.
+
+A slice is `Complete` only when each story in it meets the definition of done in the slice issue. Do not mark a slice `Complete` because time ran out, or because the next slice must start.
+
+Slices that `user_stories/backlog.md` marks as parallel can be `In progress` at the same time. Each slice is still `Complete` only when its own stories are done.
+
+When the team stops work on a slice before each story is done:
+
+1. List each story in the slice with its state: done, partly done or not started.
+1. For each story that is not done, ask the user which later slice gets it. Recommend one. **Wait for the user to choose.**
+1. Move the story: change its **Slice** field, move its line in `user_stories/backlog.md`, and add a row to the "Moved stories" table.
+1. Update both GitHub issues: remove the story from the old slice issue and add it to the new slice issue, with a comment that gives the reason.
+1. If a story is partly done, split it. Keep the done part in the current slice and move the rest as a new story.
+1. Mark the slice `Complete` only after each story that remains in it is done.
 
 ### Step 7 — Create One GitHub Issue for Each Slice
 
@@ -238,7 +268,7 @@ Issue body template:
 ### Read first
 - Backlog: `user_stories/backlog.md`
 - Journey: `discovery/user_journeys/data/journey-[name].md`
-- ADRs: `docs/adr/001-architecture.md`, `docs/adr/002-dependency-strategy.md`, [other ADRs]
+- Design: `docs/architecture/high-level-design.md`. ADRs: `docs/adr/001-dependency-strategy.md`, [other ADRs]
 
 ### Stories
 Build each story from its file. The **Build context** section in each file gives the API contract, data model, pages, files, external dependencies and validation commands.
@@ -259,7 +289,7 @@ Update the issue when a story changes status. If a story is **Not ready**, write
 ### Handoff
 
 Once the user confirms the stories, the slices and the issues, tell them:
-> User stories are in `user_stories/`, the slices are in `user_stories/backlog.md`, and each slice has a GitHub issue. Switch to the **NHS Architect** agent for the second pass: it writes the ADRs that the stories need, checks the slice order, and completes the build context in each story. Then switch to the **NHS Service Builder** agent to build slice 0, then each slice in order.
+> User stories are in `user_stories/`, the slices are in `user_stories/backlog.md`, and each slice has a GitHub issue. Switch to the **NHS Architect** agent for the second pass: it writes the ADRs that the stories need (including each decision in "Decisions without an ADR"), checks the slice order, and completes the build context in each story. Then switch to the **NHS Service Builder** agent to build slice 0, then each slice in order.
 
 ## Rules
 
@@ -271,5 +301,7 @@ Once the user confirms the stories, the slices and the issues, tell them:
 - **Record dependencies and parallel slices** — never mark two slices as parallel if one depends on the other, or both change the same pages or data model
 - **Use personas from the persona report** — adapt the generic archetypes from the skill to match the actual personas in `discovery/personas/persona-report.md`
 - **All four acceptance criteria categories are mandatory** — use "N/A" for Clinical Safety only if the story genuinely has no clinical data
-- **Priority order comes from the user's steer and the ADR** — the Architect agreed the journey order with the user; slices inherit that order, then the dependencies
+- **Priority order comes from the user's steer and the high-level design** — the Architect agreed the journey order with the user; slices inherit that order, then the dependencies
+- **Complete means complete** — follow Step 6b
+- **Find decisions without an ADR** — list them in the backlog for the NHS Architect; never write ADRs yourself
 - **One issue for each slice** — the stories stay in Markdown files; show the issue list and wait for confirmation, never use `--assignee`, and never create a duplicate issue

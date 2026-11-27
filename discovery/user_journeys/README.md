@@ -106,12 +106,16 @@ Each journey file should follow this structure:
 
 Diagrams are embedded directly in the journey markdown files, so they render automatically when you open the file in VS Code.
 
-### VS Code with Mermaid Extension (Recommended)
-1. Install the **Mermaid Markdown Syntax Highlighting** extension
-   - or **Markdown Preview Mermaid Support**
-2. Open any journey file from `data/` directory
-3. Click "Open Preview to the Side" (Ctrl+K V / Cmd+K V)
-4. Mermaid diagrams render in the preview panel alongside the journey documentation
+### VS Code (Recommended)
+VS Code 1.121 and later render Mermaid diagrams in the Markdown preview. You do not need an extension.
+
+1. Open any journey file from `data/` directory
+2. Click "Open Preview to the Side" (Ctrl+K V / Cmd+K V)
+3. Mermaid diagrams render in the preview panel alongside the journey documentation
+
+**If the diagrams do not render**, uninstall the **Markdown Preview Mermaid Support** extension (`bierner.markdown-mermaid`), then restart VS Code. That extension stops the Mermaid support in VS Code from working (see [microsoft/vscode#317870](https://github.com/microsoft/vscode/issues/317870)). The Dev Container does not install it, and `.vscode/extensions.json` marks it as unwanted. If you use an older version of VS Code, update it.
+
+If a diagram still does not render, the Mermaid syntax can be wrong. Run the export command below. It shows the error.
 
 ### Exporting Diagrams
 

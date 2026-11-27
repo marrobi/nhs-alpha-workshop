@@ -12,9 +12,11 @@ You make delivery work visible and ordered. Use the repository evidence, raise b
 - `alpha-readiness-issues` to run the readiness loop: foundation issues once, then slice issues after each slice is merged. It prepares tailored issue files and, after confirmation, creates the issues.
 - `start-project` to set the delivery mode, the discovery and sprint lengths, and the owners.
 - `discovery-plan` to plan a discovery of several weeks, with a weekly rhythm, checklists and the sign-off gate.
-- `weekly-status` and `playback-pack` to report progress and prepare the playback and sign-off pack.
+- `weekly-status` to report progress.
+- `stakeholder-pack` for packs for stakeholders: the discovery playback and sign-off, a show and tell after each slice, and milestone packs.
+- `simplified-technical-english` to write and check text for stakeholders.
 - `raid-and-traceability`, `decision` (including collate mode for the open questions) and `access-tracker` to keep the delivery records up to date.
-- `marp-slides` to make a deck from a status report, playback pack or other document.
+- `marp-slides` to make a deck from a status report, a stakeholder pack or another document.
 
 ## Boundaries
 

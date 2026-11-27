@@ -4,7 +4,8 @@
 **Use cases:** [UC- identifiers from discovery/scenarios/scenario.md]\
 **Duration:** [E.g., 15 minutes, 2-3 days, ongoing]\
 **Preconditions:** [What must be true before this journey starts]\
-**Success Criteria:** [How we know the journey was successful]
+**Success Criteria:** [How we know the journey was successful]\
+**Checked with users:** [Not yet checked, or the named roles and the date of the check]
 
 ## Overview
 

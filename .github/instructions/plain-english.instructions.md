@@ -1,5 +1,5 @@
 ---
-applyTo: "discovery/**"
+applyTo: "discovery/**,docs/packs/**,docs/architecture/**,docs/adr/**,docs/dpia/**,docs/clinical-safety/**,docs/gds-assessment.md"
 ---
 
 # Simplified Technical English
@@ -7,6 +7,8 @@ applyTo: "discovery/**"
 Write all documents in Simplified Technical English (STE). STE is a controlled language. It makes technical text clear for all readers, including readers who do not have English as a first language. It is based on [ASD-STE100](https://www.asd-ste100.org/). For an introduction, see [Simplified Technical English on Wikipedia](https://en.wikipedia.org/wiki/Simplified_Technical_English).
 
 These rules apply to prose. They do not apply to code, commands, file names, quotes or the names of standards and products.
+
+The `simplified-technical-english` skill tells you where to use these rules, and how to write, rewrite or check a document for stakeholders. Stakeholder text has extra rules in that skill.
 
 ## Words
 

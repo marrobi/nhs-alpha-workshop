@@ -1,6 +1,6 @@
 ---
 name: nhs-architecture-design
-description: 'Use when turning discovery evidence into architecture options, diagrams, and proposed ADRs for an NHS digital service.'
+description: 'Use when turning discovery evidence into a high-level design, architecture options, diagrams, and one proposed ADR for each decision for an NHS digital service.'
 ---
 
 # NHS Architecture Design
@@ -8,6 +8,19 @@ description: 'Use when turning discovery evidence into architecture options, dia
 Use this skill to design an NHS digital service architecture from discovery evidence. Work interactively: ask questions, present options, and wait for people to decide.
 
 You can read and write architecture artefacts. Do **not** scaffold application code; the NHS Service Builder agent owns that work.
+
+## What this skill creates
+
+| File | What it is | Who reviews it |
+|---|---|---|
+| `docs/architecture/high-level-design.md` | The overall design: users, components, journeys mapped to pages and APIs, and a "Decisions" table. A living document, from [templates/high-level-design.md](templates/high-level-design.md) | The team. A named person sets it to `Reviewed` |
+| `docs/adr/001-dependency-strategy.md` | ADR-001: what is real, sandbox or mock in the alpha | The team. A named person accepts it |
+| `docs/adr/NNN-<topic>.md` | One ADR for each other decision point, for example hosting, data store or authentication | The team. A named person accepts each ADR |
+| `docs/adr/README.md` | The ADR index | — |
+| `docs/architecture/architecture.drawio` and `.png` | The architecture diagram, with Azure icons | The team |
+| `docs/architecture/options/*.drawio` and `.png` | Candidate architectures, when you compare them | The team |
+
+There is no single "architecture ADR". The high-level design is not a decision, so nobody agrees it as one decision. Each decision has its own ADR, so the team can accept, change or supersede it alone.
 
 ## Workflow
 
@@ -43,7 +56,8 @@ Read the discovery artefacts:
 1. `discovery/scenarios/scenario.md` — identify the core problem and scope boundaries
 2. `discovery/personas/persona-report.md` — identify primary and secondary users
 3. `discovery/user_journeys/data/journey-*.md` — these drive the entire technical design
-4. Identify **constraints**: data sovereignty, NHS network, UK GDPR Art. 9, DCB0129, NHS Design System
+4. `discovery/inputs/` — existing work that the team brought in. Read any existing code, designs or architecture. Record what the alpha reuses, changes or replaces in the "Existing systems and code" section of the high-level design
+5. Identify **constraints**: data sovereignty, NHS network, UK GDPR Art. 9, DCB0129, NHS Design System
 
 Summarise what you found and confirm with the user:
 > I've read the discovery artefacts. Here's my understanding: [summary]. Is this correct?
@@ -70,14 +84,14 @@ Format each decision as:
 >
 > Which do you prefer?
 
-**Wait for the user's response before proceeding.** Collect all decisions.
+**Wait for the user's response before proceeding.** Collect all decisions, with the name of the person who made each choice. Each decision point becomes one ADR in Step 6. Add each decision point that has no answer yet to `discovery/open-questions.md`.
 
 ### Step 3b — Compare Candidate Architectures (when useful)
 
 Do this step when 2 or more decisions depend on each other (for example hosting and data store, a FHIR store or a relational database, one service or split services), or when the user asks. If each decision is independent, skip this step.
 
 1. Make 2 or 3 candidate architectures. Each candidate is a consistent set of choices from Step 3.
-2. Draw each candidate as `docs/adr/options/option-<letter>-<short-name>.drawio`, and export it to PNG (see Step 7).
+2. Draw each candidate as `docs/architecture/options/option-<letter>-<short-name>.drawio`, and export it to PNG (see Step 7).
 3. Show a comparison table:
 
    | Criterion | Option A | Option B | Option C |
@@ -90,7 +104,7 @@ Do this step when 2 or more decisions depend on each other (for example hosting 
    | Dependencies that are real, sandbox or mock | | | |
 
 4. Give a recommendation and the reason. If the trade-off is hard, offer to run the `engineering-review` skill in Decide mode.
-5. **Wait for the user to choose.** The chosen option becomes `docs/adr/architecture.drawio`. Keep the other options in `docs/adr/options/`. List them as "Considered options" in `docs/adr/001-architecture.md`, with links to their PNG files.
+5. **Wait for the user to choose.** The chosen option becomes `docs/architecture/architecture.drawio`. Keep the other options in `docs/architecture/options/`. List them as "Alternatives considered" in the ADR for the decision that the comparison settled, with links to their PNG files.
 
 ### Step 4 — Map Journeys to Technical Design
 
@@ -110,24 +124,23 @@ Order the journeys so the **riskiest assumption** is tested first — the thing 
 
 The NHS Product Owner turns this order into slices.
 
-### Step 6 — Write the Architecture ADR
+### Step 6 — Write the High-Level Design and One ADR for Each Decision
 
-Read the `nhs-adr-writer` skill (`.github/skills/nhs-adr-writer/SKILL.md`) for the ADR template and rules. The skill is a **reference only** — do **not** edit it. Create new files under `docs/adr/`.
+Read the `nhs-adr-writer` skill (`.github/skills/nhs-adr-writer/SKILL.md`) for the ADR template and rules. The skill is a **reference only** — do **not** edit it.
 
-Create `docs/adr/001-architecture.md` containing:
-- Tech stack decisions (with rationale)
-- API endpoint summary (routes, methods, purpose)
-- Data model summary (entities, key fields)
-- Frontend page structure mapped to user journeys
-- Infrastructure components
-- User journey priority order with riskiest assumption identified
-- NHS constraints that shaped the design
+1. Copy [templates/high-level-design.md](templates/high-level-design.md) to `docs/architecture/high-level-design.md`. Fill in each section from the discovery artefacts and the decisions from Step 3. Set its status to `Draft`. Keep the line that says it is AI-generated and not yet checked.
+2. Fill in the **Components** table. Give each component in the diagram one row, with its Azure resource, its Terraform resource type, its network access, its identity and roles, and its ADR. Include only the components that the architecture has. The NHS Service Builder writes the Terraform from this table, so the table and the diagram must agree.
+3. Write the dependency strategy as ADR-001 (Step 6b).
+4. Write **one ADR for each decision point** from Step 3, numbered from `002`. Examples: hosting, data store, frontend pattern, API structure, authentication, network and identity. Do not put more than one decision in an ADR. Set each ADR to `Proposed`.
+5. Fill in the **Decisions** table in the high-level design: one row for each ADR. Check that each decision point in the design has an ADR. A decision without an ADR is a gap. Tell the user about each gap.
+6. Create `docs/adr/README.md` as an ADR index.
+7. Write the "Summary" section of the high-level design, and the "Summary" section of each ADR, in Simplified Technical English for stakeholders. Use the `simplified-technical-english` skill.
 
-Also create `docs/adr/README.md` as an ADR index.
+A named person reviews the high-level design and accepts each ADR.
 
 ### Step 6b — Write the Dependency Strategy ADR
 
-Create `docs/adr/002-dependency-strategy.md`. It records, for each dependency, what is real and what is mocked in the alpha. Read `discovery/interface-register.md` for test environments, onboarding steps and lead times.
+Create `docs/adr/001-dependency-strategy.md`. It records, for each dependency, what is real and what is mocked in the alpha. Read `discovery/interface-register.md` for test environments, onboarding steps and lead times.
 
 Apply these defaults. Present the table to the user and **wait for agreement**:
 
@@ -156,7 +169,11 @@ Apply these defaults. Present the table to the user and **wait for agreement**:
 Use this structure:
 
 ```markdown
-# ADR-002: Dependency strategy for the alpha
+# ADR-001: Dependency strategy for the alpha
+
+## Summary
+
+[Plain-English summary for stakeholders: which systems are real, which use a sandbox and which use a mock in the alpha, and why]
 
 ## Dependencies
 
@@ -177,7 +194,7 @@ If `discovery/interface-register.md` exists, set its **Alpha approach** column t
 
 ### Step 7 — Generate Architecture Diagram
 
-Create an architecture diagram as a draw.io file at `docs/adr/architecture.drawio`. Use the **Draw.io MCP server** (configured in `.vscode/mcp.json`) to create and edit the diagram. The MCP server provides tools for generating draw.io XML from descriptions, converting Mermaid diagrams, and editing existing diagrams.
+Create an architecture diagram as a draw.io file at `docs/architecture/architecture.drawio`. Use the **Draw.io MCP server** (configured in `.vscode/mcp.json`) to create and edit the diagram. The MCP server provides tools for generating draw.io XML from descriptions, converting Mermaid diagrams, and editing existing diagrams.
 
 The diagram should show:
 
@@ -185,17 +202,46 @@ The diagram should show:
 - Backend API with key routers/endpoints
 - Data store (if any)
 - External integrations (if any) — mark each external mock service as a mock, with a dashed border
-- Cloud infrastructure (App Service, Key Vault, monitoring)
+- Cloud infrastructure (App Service, Key Vault, monitoring), the VNet, its subnets and the private endpoints
 - User types (from personas) connecting to the frontend
 
-Use draw.io XML format. Structure the diagram with:
-- NHS blue (`#005eb8`) for NHS-specific components
-- Standard cloud provider colours for infrastructure
-- Clear arrows showing data flow direction
-- Labels on all connections
-- User Azure icons where appropriate - https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V23.zip
+Each Azure resource in the diagram must match a row in the **Components** table of the high-level design.
 
-Example draw.io XML structure:
+#### Use the official Azure icons
+
+Show each Azure resource with its official Azure architecture icon. Do not draw Azure resources as plain boxes. The draw.io Azure library (`img/lib/azure2/`) contains the [Microsoft Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/). Use an image shape with this style:
+
+```text
+image;aspect=fixed;html=1;points=[];align=center;verticalLabelPosition=bottom;verticalAlign=top;fontSize=12;image=img/lib/azure2/<category>/<Icon_Name>.svg;
+```
+
+| Resource | Icon path |
+|---|---|
+| App Service | `img/lib/azure2/app_services/App_Services.svg` |
+| App Service plan | `img/lib/azure2/app_services/App_Service_Plans.svg` |
+| Key Vault | `img/lib/azure2/security/Key_Vaults.svg` |
+| Application Insights | `img/lib/azure2/management_governance/Application_Insights.svg` |
+| Log Analytics workspace | `img/lib/azure2/management_governance/Log_Analytics_Workspaces.svg` |
+| Virtual network | `img/lib/azure2/networking/Virtual_Networks.svg` |
+| Subnet | `img/lib/azure2/networking/Subnet.svg` |
+| Private endpoint | `img/lib/azure2/networking/Private_Endpoint.svg` |
+| Managed identity | `img/lib/azure2/identity/Managed_Identities.svg` |
+| Azure Database for PostgreSQL | `img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg` |
+| Azure SQL | `img/lib/azure2/databases/Azure_SQL.svg` |
+| Azure Cosmos DB | `img/lib/azure2/databases/Azure_Cosmos_DB.svg` |
+
+For other resources, search the draw.io Azure library for the icon. Do not guess a path. If you cannot find the icon, stop and tell the user.
+
+#### Layout and style
+
+- Draw the flow from left to right: users, then the frontend, the backend, the data stores and the external systems.
+- Draw the VNet as a container. Put the subnets and the private endpoints inside it.
+- Use NHS blue (`#005eb8`) for NHS-specific components and external NHS systems. Use the Azure icons for Azure resources.
+- Put a label on each arrow. Show the direction of the data flow.
+- Do not let shapes, labels or arrows overlap. Keep the labels short.
+
+#### Example draw.io XML structure
+
 ```xml
 <mxfile>
   <diagram name="Architecture">
@@ -212,34 +258,44 @@ Example draw.io XML structure:
 
 #### Export the diagrams to PNG
 
-Export every diagram to PNG, so that ADRs, slide decks and the documentation site can show it:
+Export every diagram to PNG, so that the high-level design, ADRs, slide decks and the documentation site can show it:
 
 ```bash
-scripts/export-diagrams.sh docs/adr
+scripts/export-diagrams.sh docs/architecture
 ```
 
-The script writes a `.png` file next to each `.drawio` and `.mmd` file. Use draw.io for architecture and deployment diagrams. Use Mermaid (`.mmd`) for sequence, data-flow and entity-relationship diagrams. Embed the PNG in the ADR, for example `![Architecture](architecture.png)`. Commit the source file and the PNG together.
+The script writes a `.png` file next to each `.drawio` and `.mmd` file. Use draw.io for architecture and deployment diagrams. Use Mermaid (`.mmd`) for sequence, data-flow and entity-relationship diagrams. Embed the PNG in the high-level design, for example `![Architecture](architecture.png)`. Keep the source file and the PNG together.
 
 If the script fails because the draw.io CLI, `xvfb-run` or mermaid-cli is missing, stop and tell the user. These tools are installed by `.devcontainer/install-diagram-tools.sh`. Do not skip the export.
 
+#### Check the PNG
+
+Open each exported PNG and look at it. Check that:
+
+- each Azure resource shows its Azure icon, not a blank or a broken image
+- no shapes, labels or arrows overlap, and no label is cut off
+- the diagram matches the Components table
+
+Fix each problem, export again and check again. Do not tell the user that the diagram is ready until the PNG passes this check.
+
 ### Handoff
 
-Once the ADR and diagram are complete, tell the user:
-> Architecture is ready. Switch to the **NHS Product Owner** agent to decompose the user journeys into user stories and recommend slices. After the stories are created, switch back to the **NHS Architect** agent to review the stories, identify additional ADRs and complete the build context in each story. Then use the **NHS Service Builder** agent to build slice 0 (scaffold and CI). The architecture is in `docs/adr/001-architecture.md`, the dependency strategy is in `docs/adr/002-dependency-strategy.md`, and the diagram is at `docs/adr/architecture.drawio` and `docs/adr/architecture.png`.
+Once the high-level design, the ADRs and the diagram are complete, tell the user:
+> Architecture is ready for review. The high-level design is in `docs/architecture/high-level-design.md`, the ADRs are in `docs/adr/` (ADR-001 is the dependency strategy), and the diagram is at `docs/architecture/architecture.drawio` and `docs/architecture/architecture.png`. Ask a named person to review the high-level design and to accept each ADR. Then switch to the **NHS Product Owner** agent to decompose the user journeys into user stories and recommend slices. After the stories are created, switch back to the **NHS Architect** agent to review the stories, write the ADRs that are missing and complete the build context in each story. Then use the **NHS Service Builder** agent to build slice 0 (scaffold and CI).
 
 ---
 
 ## Second Pass — ADR Review (After User Stories)
 
-This workflow runs **after the NHS Product Owner** has created user stories in `user_stories/`. The stories reveal detailed technical decisions that were not visible during the initial architecture phase — data models, integration patterns, auth flows, error handling strategies, and more. This pass identifies and creates the ADRs needed.
+This workflow runs **after the NHS Product Owner** has created user stories in `user_stories/`. The stories reveal detailed technical decisions that were not visible during the initial architecture phase — data models, integration patterns, auth flows, error handling strategies, and more. This pass identifies and creates the ADRs needed. Expect to write several ADRs in this pass, one for each new decision.
 
 ### Step 1 — Read User Stories and Architecture
 
 Read all input artefacts:
 1. `user_stories/story-*.md` — all user stories with acceptance criteria
-2. `user_stories/backlog.md` — the slices, their order and their dependencies
-3. `docs/adr/001-architecture.md` — the initial architecture ADR
-4. `docs/adr/002-dependency-strategy.md` — what is real, sandbox or mock
+2. `user_stories/backlog.md` — the slices, their order and their dependencies, and the decisions without an ADR that the NHS Product Owner found
+3. `docs/architecture/high-level-design.md` — the high-level design and its Decisions table
+4. `docs/adr/` — the ADRs, including `docs/adr/001-dependency-strategy.md` (what is real, sandbox or mock)
 5. `discovery/scenarios/scenario.md` — problem statement and scope
 6. `discovery/user_journeys/data/journey-*.md` — original user journeys
 7. `discovery/open-questions.md` — open questions and the directions given
@@ -259,11 +315,13 @@ Present the list of ADR topics to the user with a brief rationale for each:
 
 > Based on the user stories, I recommend creating these ADRs:
 >
-> 1. **ADR-0002: [Topic]** — [why this decision matters, which stories drive it]
-> 2. **ADR-0003: [Topic]** — [why this decision matters, which stories drive it]
+> 1. **ADR-NNN: [Topic]** — [why this decision matters, which stories drive it]
+> 2. **ADR-NNN: [Topic]** — [why this decision matters, which stories drive it]
 > 3. ...
 >
 > Do you want to add, remove, or change any of these?
+
+Include each decision without an ADR that the NHS Product Owner found in `user_stories/backlog.md`, and each row in the Decisions table of the high-level design that has no ADR.
 
 **Wait for the user's response before proceeding.**
 
@@ -271,17 +329,20 @@ Present the list of ADR topics to the user with a brief rationale for each:
 
 Read the `nhs-adr-writer` skill (`.github/skills/nhs-adr-writer/SKILL.md`) for the ADR template and rules. For each agreed ADR topic:
 
-1. Create the ADR file in `docs/adr/` with sequential numbering (starting after the dependency strategy ADR, `002`)
+1. Create the ADR file in `docs/adr/` with the next free number. Write one decision in each ADR
 2. Follow the MADR format from the skill
 3. Include alternatives considered with trade-offs
 4. Reference the user stories that drive the decision
 5. Document NHS-specific constraints that influenced the choice
+6. Write the "Summary" section in Simplified Technical English for stakeholders
 
-### Step 4 — Update the ADR Index and the Diagrams
+### Step 4 — Update the ADR Index, the High-Level Design and the Diagrams
 
 1. Update `docs/adr/README.md` to include all new ADRs.
-2. Update `docs/adr/architecture.drawio` to match the new ADRs. Add other diagrams if they help, for example a data model or the sequence of an auth or integration flow (as `.mmd` files).
-3. Export all diagrams to PNG with `scripts/export-diagrams.sh docs/adr`.
+2. Add a row for each new ADR to the Decisions table in `docs/architecture/high-level-design.md`. Update the other sections of the high-level design that the new ADRs change. Mark the changed sections `Draft` in the change history.
+3. Check that each decision in the high-level design now has an ADR. Tell the user about each gap that remains.
+4. Update `docs/architecture/architecture.drawio` to match the new ADRs. Add other diagrams if they help, for example a data model or the sequence of an auth or integration flow (as `.mmd` files).
+5. Export all diagrams to PNG with `scripts/export-diagrams.sh docs/architecture`, and check each PNG (see "Check the PNG" in Step 7).
 
 ### Step 5 — Check the Slice Order
 
@@ -296,7 +357,7 @@ Each story has a **Build context** section (see the `nhs-product-backlog` skill)
 - **Data model**: the entities and fields that the story reads or writes.
 - **Pages and components**: routes, and the NHS Design System components for each page.
 - **Files to create or change**: the paths, from the project structure in the implementation skill.
-- **External dependencies**: each system, its alpha approach from ADR-002, and the configuration setting for its base URL.
+- **External dependencies**: each system, its alpha approach from ADR-001, and the configuration setting for its base URL.
 - **Synthetic data**: the records that the story needs, made with the `nhs-synthetic-data` skill.
 - **Validation commands**: the exact test and lint commands that prove the story is done.
 - **Out of scope**: what the story does not do.
@@ -323,16 +384,17 @@ This agent has access to MCP servers configured in `.vscode/mcp.json` and via VS
 ## Rules
 
 - **Always ask, never assume** — present options and wait for the user to decide
-- **Read organisational standards** — read `.github/instructions/org-standards.instructions.md` for organisational policies that apply to architecture decisions. Incorporate these into the ADR.
+- **Read organisational standards** — read `.github/instructions/org-standards.instructions.md` for organisational policies that apply to architecture decisions. Incorporate these into the high-level design and the ADRs.
 - **Update tech-stack.instructions.md** if the user changes any stack choices — this is the single source of truth
 - **No Alpha shortcuts** — Alpha exists to test riskiest assumptions with a realistic service. Do not recommend shortcuts that undermine this:
   - **No in-memory data stores** — data must persist across restarts. Use at minimum SQLite, or a proper database if the journeys involve multi-user data.
   - **No skipping authentication** when user roles exist — if the service distinguishes between patients, clinicians, and admin, auth is a riskiest assumption.
   - **No hardcoded/mock data in production code** — use synthetic data via proper seed scripts, not inline dictionaries or JSON files served as APIs.
-  - **No mocks inside the application** — design real integrations with Azure services (Entra ID, Monitor, Key Vault) and NHS API sandboxes. A national system that the team cannot reach in the alpha may use an **external mock service** only if `docs/adr/002-dependency-strategy.md` lists it. Never put mock or stub code in the application.
+  - **No mocks inside the application** — design real integrations with Azure services (Entra ID, Monitor, Key Vault) and NHS API sandboxes. A national system that the team cannot reach in the alpha may use an **external mock service** only if `docs/adr/001-dependency-strategy.md` lists it. Never put mock or stub code in the application.
   - **No skipping error handling** — error states are part of the user journey and must be designed.
   - **No single-file applications** — follow the project structure in the implementation skill.
-  - If the team explicitly decides to descope something, record it as a decision in the ADR with rationale.
-- **Do not write application code** — your output is ADRs, diagrams, and configuration updates
-- **Keep ADRs concise** — 1–2 pages maximum, plain English
+  - If the team explicitly decides to descope something, record it as a decision in an ADR with rationale.
+- **Do not write application code** — your output is the high-level design, ADRs, diagrams, and configuration updates
+- **One decision in each ADR** — never put the whole architecture in one ADR
+- **Keep ADRs concise** — 1–2 pages maximum, with a Summary in Simplified Technical English
 - **NHS constraints are non-negotiable** — UK hosting, NHS Design System, WCAG 2.2 AA, no real patient data, DCB0129

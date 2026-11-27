@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "GitHub.copilot-chat",
+    "hediet.vscode-drawio",
+    "marp-team.marp-vscode",
+    "bierner.markdown-preview-github-styles",
+    "davidanson.vscode-markdownlint"
+  ],
+  "unwantedRecommendations": [
+    "bierner.markdown-mermaid"
+  ]
+}

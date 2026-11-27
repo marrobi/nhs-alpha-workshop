@@ -98,7 +98,7 @@ This plan covers [N] weeks: [start date] to [end date]. At the end, all parties 
 | Agent | Use it to |
 |---|---|
 | NHS Discovery Analyst | Write the problem statement, personas and journeys. Prepare workshops. Record workshop results. Find gaps |
-| NHS Delivery Lead | Keep the plan, the RAID log, the decision log and the access tracker current. Write the weekly status. Build the playback pack |
+| NHS Delivery Lead | Keep the plan, the RAID log, the decision log and the access tracker current. Write the weekly status. Build the discovery playback pack with the `stakeholder-pack` skill |
 | NHS Product Owner | Propose the first slice. Write the first stories after the sign-off |
 | NHS Architect | Give options for a decision. Challenge costly, risky or disputed designs. Write proposed ADRs |
 | NHS Clinical Safety | Find possible hazards. Start the hazard log |
@@ -250,14 +250,14 @@ This plan covers [N] weeks: [start date] to [end date]. At the end, all parties 
 
 1. NHS Delivery Lead: `raid-and-traceability`. Give each requirement that has no test approach.
 1. NHS Clinical Safety and NHS DPIA Advisor: "Give the status and the decisions needed for the playback."
-1. NHS Delivery Lead: `playback-pack`. Review it with each party before the playback.
-1. NHS Delivery Lead: `marp-slides` on the playback pack.
+1. NHS Delivery Lead: `stakeholder-pack` with the type `discovery-playback`. Review it with each party before the playback.
+1. NHS Delivery Lead: `marp-slides` on the pack.
 1. NHS Delivery Lead: after the playback, `workshop-to-actions` with the sign-off notes.
 
 ### Checklist
 
 - [ ] Traceability complete (`discovery/traceability.md`)
-- [ ] Playback pack ready (`discovery/playback/playback-pack.md`)
+- [ ] Discovery playback pack ready (`docs/packs/YYYY-MM-DD-discovery-playback.md`)
 - [ ] Sign-off recorded, with names and the date (`discovery/decision-log.md`)
 
 ---

@@ -18,7 +18,7 @@
       "moby": false
     }
   },
-  "postCreateCommand": "bash .devcontainer/install-diagram-tools.sh && if [ -f requirements.txt ]; then pip install -r requirements.txt; fi",
+  "postCreateCommand": "bash .devcontainer/install-diagram-tools.sh && bash .devcontainer/install-act.sh && if [ -f requirements.txt ]; then pip install -r requirements.txt; fi",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -30,7 +30,6 @@
         "hashicorp.terraform",
         "marp-team.marp-vscode",
         "hediet.vscode-drawio",
-        "bierner.markdown-mermaid",
         "bierner.markdown-preview-github-styles",
         "yzhang.markdown-all-in-one",
         "davidanson.vscode-markdownlint",

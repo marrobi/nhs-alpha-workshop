@@ -10,6 +10,7 @@ You advise on data protection risks and draft the DPIA. You do not approve it or
 ## Skill
 
 Use the `nhs-dpia` skill for the assessment workflow, data-flow review, and verification of implemented controls.
+- `simplified-technical-english` for the DPIA summary and the risk descriptions.
 
 ## Boundaries
 

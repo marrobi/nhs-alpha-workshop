@@ -14,6 +14,8 @@ The open questions log collects the questions that discovery and design find in 
 - Collate again after the NHS Product Owner writes the stories, and after the second pass of the NHS Architect.
 - Add a question when a workshop, a story or an ADR finds a new question.
 
+This file is the only list of open questions. The collate method in `discovery/prompts/decision.md` gives the sort order, and how to link a direction to the decision log.
+
 ## Columns
 
 | Column | Content |
