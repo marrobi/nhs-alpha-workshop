@@ -7,11 +7,14 @@
 ## Rules
 
 - **Do not create or update documentation files** (README, markdown docs, MKdocs, ADRs, etc.) unless the user explicitly requests it. Focus on code, tests, and infrastructure.
+- **Working with people.** Follow the "Working with People" rules in `.github/copilot-instructions.md`: people decide, agents record, and generated content is a draft.
 - **Stop and ask when a required tool is missing** — if a required component (MCP server, Playwright browser, CLI, or external service) is unavailable or fails, pause and ask the user how to proceed. See `.github/instructions/tool-availability.instructions.md`.
 
 ## Project Description
 
 This is an NHS digital service built with GitHub Copilot agents. The service follows the NHS Design System and GDS Service Standard, deployed to Azure using Terraform.
+
+The team delivers it in a 2-day workshop or over several weeks. See `.github/instructions/delivery-mode.instructions.md` for the mode and the schedule, and `docs/README.md` for the phases.
 
 ## Tech Stack
 
@@ -31,9 +34,12 @@ See `.github/instructions/tech-stack.instructions.md` for current technology cho
 │   │   └── App.tsx         # Root component
 │   ├── package.json
 │   └── vite.config.ts
-├── user_stories/           # User stories generated from journeys (Day 1)
+├── user_stories/           # User stories generated from journeys (design phase)
 │   ├── story-NNN-slug.md   # One file per story with acceptance criteria
-│   └── backlog.md          # Prioritised build backlog (stories grouped into batches)
+│   └── backlog.md          # Build backlog: slices, their dependencies and their GitHub issue numbers
+├── mocks/                  # External mock services listed in docs/adr/001-dependency-strategy.md (never in app/)
+├── scripts/
+│   └── export-diagrams.sh  # Export .drawio and .mmd diagrams to PNG
 ├── tests/
 │   ├── unit/               # Backend unit tests
 │   ├── integration/        # API integration tests
@@ -44,8 +50,15 @@ See `.github/instructions/tech-stack.instructions.md` for current technology cho
 │   ├── variables.tf
 │   ├── outputs.tf
 │   └── terraform.tfvars
+├── discovery/
+│   └── inputs/             # Existing work the team brings in (documents, designs, code). Agents read it only
 ├── docs/
-│   ├── adr/                # Architectural Decision Records
+│   ├── README.md           # Kit overview: phases, agents and skills
+│   ├── playbooks/          # 2-day workshop and multi-week playbooks
+│   ├── alpha-readiness-issues/ # Hardening and assessment issue files
+│   ├── architecture/       # High-level design and architecture diagrams
+│   ├── adr/                # One Architectural Decision Record for each decision (ADR-001: dependency strategy)
+│   ├── packs/              # Stakeholder packs: discovery playback, show and tell, milestone
 │   ├── clinical-safety/    # DCB0129 hazard log, safety case
 │   └── dpia/               # Data Protection Impact Assessment
 ├── .github/
@@ -93,6 +106,12 @@ cd frontend && npm run lint
 
 # Terraform
 cd infra && terraform init && terraform plan
+
+# Validate the CI workflow locally (nektos/act, installed by the Dev Container)
+act pull_request --workflows .github/workflows/ci.yml
+
+# Export diagrams to PNG (draw.io and Mermaid)
+scripts/export-diagrams.sh docs/architecture
 ```
 
 

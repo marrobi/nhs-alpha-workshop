@@ -49,8 +49,8 @@ Generate documentation by reading existing code and artefacts — do not invent 
 | Page | Source |
 |---|---|
 | Home (`index.md`) | `README.md`, project description |
-| Architecture (`architecture.md`) | `docs/adr/001-architecture.md`, `docs/adr/architecture.drawio` |
-| API Reference (`api.md`) | Scan `app/routers/` — document every endpoint with method, path, request/response schemas, and status codes |
+| Architecture (`architecture.md`) | `docs/architecture/high-level-design.md`, `docs/adr/`, `docs/architecture/architecture.drawio` |
+| API Reference (`api.md`) | Scan the API route modules (the location is in `tech-stack.instructions.md` and the implementation skill) — document every endpoint with method, path, request/response schemas, and status codes |
 | User Guide (`user-guide.md`) | Scan `discovery/user_journeys/data/` and `frontend/src/pages/` — document user-facing flows with screenshots if available |
 | Deployment (`deployment.md`) | Scan `infra/` and `AGENTS.md` build commands — document how to deploy from scratch |
 | Testing (`testing.md`) | Scan `tests/` — document test structure, how to run, coverage targets |
@@ -67,6 +67,8 @@ This agent has access to MCP servers configured in `.vscode/mcp.json`:
 - **Draw.io** — use to read, create, and edit draw.io architecture diagrams when documenting the architecture
 
 ## Rules
+
+- `simplified-technical-english` for pages of the documentation site for stakeholders.
 
 - **Read the codebase, don't guess** — every documented endpoint, model, or config must come from actual files
 - **Keep it concise** — short sentences, active voice, following the [NHS content style guide](https://service-manual.nhs.uk/content)

@@ -75,12 +75,9 @@ infra/
 
 ### Infrastructure — Terraform + Azure
 
-1. Write Terraform in `infra/` using `var.app_name` for resource naming:
-   - Resource Group, App Service Plan (Linux, B1), Linux Web App
-   - Key Vault with Managed Identity access policy
-   - Application Insights
-   - All in `uksouth` region
-2. Run `terraform init && terraform plan` to validate
+1. Write Terraform in `infra/` using `var.app_name` for resource naming, in the `uksouth` region. Follow "Cover the Full Architecture" in the `azure-nhs-deploy` skill: the Terraform creates each component in the high-level design.
+2. Run `terraform init`, `terraform validate` and `terraform plan -out=tfplan`.
+3. Check that the plan matches the architecture, as the `azure-nhs-deploy` skill says.
 
 ### Testing
 
@@ -101,16 +98,23 @@ cd frontend && npm ci && npm run dev
 # Build for production
 cd frontend && npm run build && cd ..
 
-# Terraform
+# Terraform. Apply only after the security gate in the azure-nhs-deploy skill passes
 cd infra && terraform init && terraform plan -var="app_name=my-service" -out=tfplan
 terraform apply tfplan
 
-# Deploy to Azure
+# Deploy to Azure (slice 0b only, or when the team agreed to deploy from VS Code;
+# after slice 0b the deploy.yml workflow deploys on merge to main)
 zip -r app.zip app/ frontend/dist/ requirements.txt
 az webapp deploy \
   --resource-group "rg-${APP_NAME}-dev" \
   --name "app-${APP_NAME}-dev" \
   --src-path app.zip --type zip
+
+# Set the startup command (first deployment only)
+az webapp config set \
+  --resource-group "rg-${APP_NAME}-dev" \
+  --name "app-${APP_NAME}-dev" \
+  --startup-file "uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
 # Verify
 curl https://app-${APP_NAME}-dev.azurewebsites.net/api/health

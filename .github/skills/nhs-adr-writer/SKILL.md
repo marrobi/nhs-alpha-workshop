@@ -16,29 +16,36 @@ This skill generates Architectural Decision Records (ADRs) for NHS digital servi
 
 ## ADR Format
 
-Use the MADR (Markdown Any Decision Records) format. Store ADRs as **new files** in `docs/adr/` with sequential numbering. Do **not** edit this skill file — it is a reference, not a template to fill in.
+Use the MADR (Markdown Any Decision Records) format. Store ADRs as **new files** in `docs/adr/` with sequential three-digit numbering. Do **not** edit this skill file — it is a reference, not a template to fill in.
+
+Each ADR records **one** decision. The overall design is in `docs/architecture/high-level-design.md` (see the `nhs-architecture-design` skill). It is not an ADR. Its "Decisions" table links to each ADR.
 
 ```
 docs/adr/
-├── README.md           # Index of all ADRs
-├── 0001-backend-framework.md
-├── 0002-frontend-framework.md
-├── 0003-hosting-platform.md
-├── 0004-infrastructure-as-code.md
-├── 0005-authentication-strategy.md
+├── README.md                     # Index of all ADRs
+├── 001-dependency-strategy.md    # Always ADR-001: what is real, sandbox or mock
+├── 002-backend-framework.md
+├── 003-frontend-framework.md
+├── 004-hosting-platform.md
+├── 005-infrastructure-as-code.md
+├── 006-service-identity.md
 └── ...
 ```
 
 ## ADR Template
 
 ```markdown
-# ADR-NNNN: [Decision Title]
+# ADR-NNN: [Decision Title]
 
-**Status**: Proposed | Accepted | Deprecated | Superseded by ADR-NNNN
+**Status**: Proposed | Accepted | Deprecated | Superseded by ADR-NNN
 
 **Date**: YYYY-MM-DD
 
-**Deciders**: [Who was involved in the decision]
+**Deciders**: [Named people and their roles. Leave empty while the status is Proposed]
+
+## Summary
+
+[2 to 4 sentences in Simplified Technical English for stakeholders: what we decided and why. No file paths or identifiers]
 
 ## Context
 
@@ -89,33 +96,33 @@ Include NHS-specific constraints that influenced the decision.]
 
 ## Standard ADRs for NHS Alpha Services
 
-Every NHS Alpha built during the workshop should document at minimum:
+Every NHS Alpha should document at minimum the dependency strategy (ADR-001, see the `nhs-architecture-design` skill) and these decisions. Take the backend and frontend choices from `.github/instructions/tech-stack.instructions.md`. Do not assume a language or framework.
 
-### ADR-0001: Backend Framework — Python/FastAPI
-- **Context**: Need a lightweight, async-capable API framework with strong type validation
-- **Decision**: FastAPI with Pydantic for input validation, Uvicorn as ASGI server
-- **NHS constraints**: NHS Digital Python community of practice, strong ecosystem for health data processing
-- **Alternatives**: Django REST Framework (heavier, more opinionated), Flask (no built-in validation)
+### ADR-002: Backend Framework — [backend from the tech stack]
+- **Context**: Need an API framework with input validation at the boundary and strong typing
+- **Decision**: [the backend language, framework and validation library from the tech stack]
+- **NHS constraints**: The team can support it; it has a strong ecosystem for health data processing
+- **Alternatives**: [2 other frameworks for the same language, or another language, with the reason each was not chosen]
 
-### ADR-0002: Frontend Framework — React with nhsuk-react-components
+### ADR-003: Frontend Framework — [frontend from the tech stack]
 - **Context**: Need to build user-facing pages compliant with NHS Design System
-- **Decision**: React 18 with TypeScript, Vite, and nhsuk-react-components
+- **Decision**: [the frontend framework and the NHS Design System library from the tech stack]
 - **NHS constraints**: Must use NHS Design System components, WCAG 2.2 AA mandatory
-- **Alternatives**: Jinja2 server-side rendering (simpler but less interactive), Next.js (more complex than needed for Alpha)
+- **Alternatives**: [for example server-side rendering with `nhsuk-frontend` templates, or another framework, with the reason each was not chosen]
 
-### ADR-0003: Hosting — Azure App Service (UK South)
+### ADR-004: Hosting — Azure App Service (UK South)
 - **Context**: NHS data sovereignty requires UK-based hosting; team has Azure subscription
 - **Decision**: Azure App Service on Linux in UK South region
 - **NHS constraints**: Data must remain in UK, Managed Identity for authentication, Key Vault for secrets
 - **Alternatives**: Azure Container Apps (more complex), NHS Cloud Centre of Excellence recommends Azure
 
-### ADR-0004: Infrastructure as Code — Terraform
+### ADR-005: Infrastructure as Code — Terraform
 - **Context**: Infrastructure must be reproducible and auditable
 - **Decision**: Terraform with azurerm provider, state stored remotely
 - **NHS constraints**: Multiple Alpha teams may share a subscription; naming convention uses `var.app_name` for isolation
 - **Alternatives**: Bicep (Azure-only, less portable), Pulumi (smaller community)
 
-### ADR-0005: Authentication Strategy — Managed Identity
+### ADR-006: Service Identity — Managed Identity
 - **Context**: Service-to-service auth needed for Key Vault, Application Insights
 - **Decision**: User Assigned Managed Identity, no service principal secrets
 - **NHS constraints**: No client secrets in code or CI/CD; aligns with NHS Cloud Centre of Excellence guidance
@@ -130,11 +137,14 @@ This directory contains the Architectural Decision Records (ADRs) for this servi
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
-| [0001](0001-backend-framework.md) | Backend Framework — Python/FastAPI | Accepted | YYYY-MM-DD |
-| [0002](0002-frontend-framework.md) | Frontend Framework — React/nhsuk-react-components | Accepted | YYYY-MM-DD |
-| [0003](0003-hosting-platform.md) | Hosting — Azure App Service UK South | Accepted | YYYY-MM-DD |
-| [0004](0004-infrastructure-as-code.md) | Infrastructure as Code — Terraform | Accepted | YYYY-MM-DD |
-| [0005](0005-authentication-strategy.md) | Authentication — Managed Identity | Accepted | YYYY-MM-DD |
+| [001](001-dependency-strategy.md) | Dependency strategy for the alpha | Proposed | YYYY-MM-DD |
+| [002](002-backend-framework.md) | Backend Framework — [backend] | Proposed | YYYY-MM-DD |
+| [003](003-frontend-framework.md) | Frontend Framework — [frontend] | Proposed | YYYY-MM-DD |
+| [004](004-hosting-platform.md) | Hosting — Azure App Service UK South | Proposed | YYYY-MM-DD |
+| [005](005-infrastructure-as-code.md) | Infrastructure as Code — Terraform | Proposed | YYYY-MM-DD |
+| [006](006-service-identity.md) | Service Identity — Managed Identity | Proposed | YYYY-MM-DD |
+
+The overall design is in the [high-level design](../architecture/high-level-design.md).
 
 ## What is an ADR?
 
@@ -144,12 +154,14 @@ its context and consequences. See [GDS Service Standard point 11](https://www.go
 
 ## Rules
 
-- Number ADRs sequentially — never reuse a number
-- Set status to "Accepted" when the team agrees, not before
+- Number ADRs sequentially with three digits — never reuse a number
+- Record one decision in each ADR — never put the whole architecture in one ADR
+- Set status to "Accepted" only when a named person accepts it. Write their name in "Deciders"
+- Add each ADR to the "Decisions" table in `docs/architecture/high-level-design.md`
 - When a decision changes, create a new ADR that supersedes the old one — never delete ADRs
 - Include NHS-specific constraints — assessors look for evidence of constraint-aware decision making
 - Keep ADRs concise — 1–2 pages maximum
-- Write in plain English — ADRs may be read by non-technical assessors
+- Write the Summary in Simplified Technical English (see the `simplified-technical-english` skill) — ADRs may be read by non-technical assessors and stakeholders
 
 ## References
 

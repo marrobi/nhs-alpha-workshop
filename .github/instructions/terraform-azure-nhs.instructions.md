@@ -42,6 +42,11 @@ All resource names must include `var.app_name` so multiple services can coexist 
 - Only the App Service HTTPS endpoint should be publicly accessible — all service-to-service and service-to-data traffic routes through the VNet
 - Use Network Security Groups (NSGs) on subnets to restrict traffic to required ports and protocols
 
+## Architecture and the Security Gate
+
+- The Terraform creates the architecture in `docs/architecture/high-level-design.md`, no more and no less. Follow "Cover the Full Architecture" in the `azure-nhs-deploy` skill.
+- Do not run `terraform apply`, from VS Code or from a pipeline, until the security gate in the `azure-nhs-deploy` skill passes.
+
 ## App Service
 
 - `azurerm_linux_web_app` — see `tech-stack.instructions.md` for the runtime stack and startup command

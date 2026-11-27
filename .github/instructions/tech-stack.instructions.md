@@ -6,7 +6,9 @@ applyTo: "**"
 
 This is the **single source of truth** for the current technology choices. All agents and instructions reference this file rather than hardcoding specific frameworks or platforms.
 
-To change the tech stack, update this file and swap the corresponding tech-specific agents, instructions, and skills.
+**Fixed in this kit:** Azure (UK South), GitHub (repository, Copilot, Actions) and Terraform (`azurerm`). Agents, skills and instructions can name them directly.
+
+**Can change:** the languages, the frameworks, and the tools for testing, linting and performance. To change one, update this file and the files in "Key Files When Swapping". Other files read this file and do not name these choices.
 
 ## Current Stack
 
@@ -24,19 +26,28 @@ To change the tech stack, update this file and swap the corresponding tech-speci
 | **Hosting** | Azure App Service on Linux (UK South) |
 | **Secrets** | Azure Key Vault via Managed Identity |
 | **Monitoring** | Azure Application Insights |
+| **Alerting & incident diagnosis** | Azure Monitor alert rules, plus Azure SRE Agent if the team has access (read-only, `Review` mode, UK South) — added in the harden phase by the Alerting & Azure SRE Agent alpha readiness issue |
 | **CI/CD** | GitHub Actions |
 | **Linting** | ruff (Python), ESLint (frontend) |
 
 ## Key Files When Swapping
 
-| Layer | Files to swap |
+These files name a language, framework or tool from the table above. Update them when that choice changes. All other files read this file, or use Azure, GitHub and Terraform only.
+
+| If you change… | Update these files |
 |---|---|
-| Tech agents | `nhs-service-builder`, `testing`, `playwright-e2e`, `performance`, `security-reviewer`, `cicd-pipeline-builder`, `accessibility-auditor` |
-| Tech instructions | This file (`tech-stack.instructions.md`) — all tech-specific implementation details live here |
-| Tech skills | `fastapi-react-azure`, `azure-nhs-deploy`, `playwright-nhs-e2e`, `nhs-synthetic-data` (code examples) |
-| Domain agents (no change needed) | `nhs-architect`, `nhs-product-owner`, `day2-issue-generator`, `nhs-clinical-safety`, `nhs-dpia-advisor`, `nhs-gds-assessor`, `nhs-content-designer` |
-| Domain instructions (no change needed) | `nhs-api`, `nhs-security`, `nhsuk-frontend`, `testing`, `performance`, `terraform-azure-nhs` — these contain tech-agnostic rules only |
-| Domain skills (no change needed) | `dcb0129-hazard-log`, `nhs-dpia`, `nhs-user-stories`, `gds-service-standard`, `nhs-adr-writer` |
+| Any choice | This file. `AGENTS.md` (repository structure and build commands). `.devcontainer/devcontainer.json` (base image, extensions, `postCreateCommand`) |
+| Backend language or framework | The implementation skill (`fastapi-react-azure`: structure, scaffold, build, package and startup commands). `nhs-service-builder` agent. `github-actions-pipeline` (it reads this file, but check the CI jobs). `alpha-readiness-issues` and the agents, if you rename the implementation skill |
+| Frontend framework | The implementation skill (`fastapi-react-azure`). `nhsuk-frontend.instructions.md` (`applyTo` file patterns) |
+| Backend or frontend test tools | `automated-testing`. `nhs-synthetic-data` (fixture examples) |
+| E2E test tool or its language | `playwright-nhs-e2e`. `demo-recording` (Playwright test code). `accessibility-audit` (axe). `nhs-quality-engineer` agent. `tool-availability.instructions.md` (examples) |
+| Performance test tool | `performance-testing`. `performance.instructions.md` (`applyTo` patterns and the k6 examples; keep the targets) |
+| Linter or formatter | This file only. The CI workflow and `AGENTS.md` read it |
+| Database | This file only. The NHS Architect records the choice in an ADR |
+
+Files that do not change for a language or tool change: the discovery skills and prompts, the domain agents (NHS Discovery Analyst, Delivery Lead, Architect, Product Owner, Clinical Safety, DPIA Advisor, Content Designer, Documentation, Engineer), and the Azure, GitHub and Terraform files (`azure-nhs-deploy`, `azure-infrastructure-review`, `azure-sre-agent`, `terraform-azure-nhs.instructions.md`, `nhs-security.instructions.md`, `nhs-architecture-design`, `nhs-adr-writer`).
+
+When you change a choice, search the files that should not change for the old name, for example `grep -rniE "fastapi|pydantic|pytest" .github/agents .github/instructions .github/skills`. Each match outside the files in the table is a file to fix.
 
 ---
 
@@ -127,8 +138,8 @@ tests/
 │   ├── test_health.py
 │   └── test_<router>.py
 ├── integration/         # Integration tests for cross-module flows
-├── e2e/                 # Playwright browser tests (separate agent)
-└── performance/         # k6 load tests (separate agent)
+├── e2e/                 # Playwright browser tests (playwright-nhs-e2e skill)
+└── performance/         # k6 load tests (performance-testing skill)
 ```
 
 ### Fixtures
